@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mileage Once</title>
+<style>
+/* Mergify Design Standard v1 tokens (kit/web/tokens.css, verbatim values) */
+:root{
+  --bg:#0b1017; --surface:#111927; --surface-1:#16202f; --surface-2:#1b2839; --surface-3:#22334a;
+  --on-surface:#e6eef7; --on-variant:#9db0c5; --outline:#2c3e55;
+  --primary:#2dd4bf; --primary-ink:#062a26; --primary-dim:rgba(45,212,191,.14);
+  --accent-grad:linear-gradient(135deg,#0284c7,#38bdf8 55%,#7dd3fc);
+  --success:#34d399; --warning:#fbbf24; --danger:#f87171; --danger-dim:rgba(248,113,113,.13);
+  --danger-solid:#d13438; --danger-solid-ink:#ffffff; --scrim:rgba(3,7,12,.62);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px;
+  --page-pad:var(--sp-4); --tap-min:44px;
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-2xl:28px; --r-full:999px;
+  --el-1:0 1px 2px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.22);
+  --el-2:0 4px 10px rgba(0,0,0,.38),0 2px 4px rgba(0,0,0,.25);
+  --el-3:0 10px 28px rgba(0,0,0,.5),0 4px 8px rgba(0,0,0,.3);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-display:28px; --lh-display:34px; --fs-title:20px; --lh-title:26px;
+  --fs-heading:16px; --lh-heading:22px; --fs-body:15px; --lh-body:21px;
+  --fs-label:13px; --lh-label:18px; --fs-caption:12px; --lh-caption:16px;
+  --dur-1:90ms; --dur-2:160ms; --dur-3:240ms; --dur-4:320ms; --dur-5:480ms;
+  --ease-standard:cubic-bezier(0.2,0,0,1); --ease-emphasized:cubic-bezier(0.2,0,0,1);
+  --ease-emph-decelerate:cubic-bezier(0.05,0.7,0.1,1); --ease-spring:cubic-bezier(0.34,1.35,0.44,1);
+  --nav-h:64px;
+  /* Safe-area insets, pushed by the shell from the REAL window insets
+     (status bar + display cutout + nav bar) as CSS px — MainActivity.
+     The shell owns these numbers; the page only consumes them. */
+  --mo-sat:0px; --mo-sab:0px; --mo-sal:0px; --mo-sar:0px;
+  /* App brand seed (values only): open-road sky blue */
+  --brand:#38bdf8; --brand-ink:#082f49; --brand-dim:rgba(56,189,248,.13);
+}
+[data-theme="light"]{
+  --bg:#f4f7fa; --surface:#ffffff; --surface-1:#eef3f8; --surface-2:#e5edf4; --surface-3:#d9e4ef;
+  --on-surface:#12202f; --on-variant:#4d627a; --outline:#c3d2e0;
+  --primary:#0284c7; --primary-ink:#ffffff; --primary-dim:rgba(2,132,199,.12);
+  --brand:#0284c7; --brand-ink:#ffffff; --brand-dim:rgba(2,132,199,.12);
+  --scrim:rgba(18,32,47,.45);
+  --el-1:0 1px 2px rgba(18,32,47,.08),0 1px 6px rgba(18,32,47,.06);
+  --el-2:0 4px 10px rgba(18,32,47,.1),0 2px 4px rgba(18,32,47,.07);
+  --el-3:0 10px 28px rgba(18,32,47,.16),0 4px 8px rgba(18,32,47,.09);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{background:var(--bg); color:var(--on-surface); font-family:var(--font); font-size:var(--fs-body); line-height:var(--lh-body); padding-bottom:calc(var(--nav-h) + 12px + var(--mo-sab))}
+button{font-family:var(--font)}
+h1{font-size:var(--fs-display); line-height:var(--lh-display); margin:0}
+h2{font-size:var(--fs-title); line-height:var(--lh-title); margin:0}
+h3{font-size:var(--fs-heading); line-height:var(--lh-heading); margin:0}
+.small{font-size:var(--fs-label); line-height:var(--lh-label)}
+.caption{font-size:var(--fs-caption); line-height:var(--lh-caption); color:var(--on-variant)}
+.muted{color:var(--on-variant)}
+.wrap{max-width:640px; margin:0 auto; padding:var(--sp-4) calc(var(--page-pad) + var(--mo-sar)) var(--sp-6) calc(var(--page-pad) + var(--mo-sal))}
+.view{display:none}
+.view.active{display:block; animation:vin var(--dur-3) var(--ease-emph-decelerate)}
+@keyframes vin{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+header.appbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:calc(var(--sp-3) + var(--mo-sat)) calc(var(--page-pad) + var(--mo-sar)) var(--sp-2) calc(var(--page-pad) + var(--mo-sal)); border-bottom:1px solid var(--outline)}
+.homenav{cursor:pointer}
+.appbar .row{display:flex; align-items:center; gap:var(--sp-3); max-width:640px; margin:0 auto}
+.mark{width:38px; height:38px; border-radius:var(--r-md); background:var(--brand-dim); display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+.mark svg{width:22px; height:22px}
+.appbar .t{flex:1; min-width:0}
+.appbar .t .name{font-size:var(--fs-heading); font-weight:700; line-height:var(--lh-heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.appbar .t .sub{font-size:var(--fs-caption); color:var(--on-variant)}
+.prochip{border:1px solid var(--brand); color:var(--brand); background:var(--brand-dim); border-radius:var(--r-full); padding:6px 12px; font-size:var(--fs-label); font-weight:700; min-height:36px; cursor:pointer}
+.prochip.owned{border-color:var(--success); color:var(--success); background:rgba(52,211,153,.12); cursor:default}
+.card{background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-lg); padding:var(--sp-4); margin:0 0 var(--sp-3); box-shadow:var(--el-1)}
+.hero{background:linear-gradient(160deg,var(--surface-2),var(--surface)); border:1px solid var(--outline); border-radius:var(--r-xl); padding:var(--sp-5); margin:0 0 var(--sp-3); box-shadow:var(--el-2)}
+.hero .big{font-size:40px; line-height:44px; font-weight:800; letter-spacing:-.5px; font-variant-numeric:tabular-nums}
+.hero .unit{font-size:var(--fs-heading); color:var(--on-variant); font-weight:600}
+.pill{display:inline-block; border-radius:var(--r-full); padding:2px 10px; font-size:var(--fs-caption); font-weight:700; letter-spacing:.2px}
+.pill.ok{background:rgba(52,211,153,.14); color:var(--success)}
+.pill.warn{background:rgba(251,191,36,.13); color:var(--warning)}
+.pill.info{background:var(--brand-dim); color:var(--brand)}
+.pill.mut{background:var(--surface-2); color:var(--on-variant)}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3)}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:var(--sp-3)}
+.stat{background:var(--surface-1); border:1px solid var(--outline); border-radius:var(--r-md); padding:var(--sp-3)}
+.stat .v{font-size:var(--fs-title); font-weight:800; line-height:var(--lh-title)}
+.stat .k{font-size:var(--fs-caption); color:var(--on-variant)}
+.bar{height:10px; border-radius:var(--r-full); background:var(--surface-3); overflow:hidden; margin:var(--sp-2) 0}
+.bar > i{display:block; height:100%; background:var(--accent-grad); border-radius:var(--r-full); transition:width var(--dur-4) var(--ease-standard)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2); min-height:var(--tap-min); padding:10px 18px; border-radius:var(--r-full); border:1px solid var(--outline); background:var(--surface-2); color:var(--on-surface); font-size:var(--fs-body); font-weight:600; cursor:pointer; transition:transform var(--dur-1) var(--ease-standard), opacity var(--dur-2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+.btn.teal{background:var(--primary); border-color:var(--primary); color:var(--primary-ink)}
+.btn.danger{background:var(--danger-solid); border-color:var(--danger-solid); color:var(--danger-solid-ink)}
+.btn.block{display:flex; width:100%}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.btn.ghost{background:transparent}
+.iconbtn{width:40px; height:40px; border-radius:var(--r-full); border:1px solid var(--outline); background:var(--surface-2); color:var(--on-surface); font-size:18px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto}
+.rowflex{display:flex; align-items:center; gap:var(--sp-3)}
+.spacer{flex:1}
+.tag{font-size:var(--fs-caption); border-radius:var(--r-full); padding:1px 8px; border:1px solid var(--outline); color:var(--on-variant)}
+.tag.biz{color:var(--brand); border-color:var(--brand)}
+.tag.pro{color:var(--warning); border-color:var(--warning)}
+label.flabel{display:block; font-size:var(--fs-label); font-weight:600; color:var(--on-variant); margin:var(--sp-3) 0 var(--sp-1)}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%; min-height:var(--tap-min); padding:10px 12px; border-radius:var(--r-md); border:1px solid var(--outline); background:var(--surface-1); color:var(--on-surface); font-size:var(--fs-body); font-family:var(--font)}
+textarea{min-height:72px; resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--primary); outline-offset:0}
+.seg{display:flex; background:var(--surface-1); border:1px solid var(--outline); border-radius:var(--r-full); padding:3px; gap:3px}
+.seg button{flex:1; min-height:40px; border:none; border-radius:var(--r-full); background:transparent; color:var(--on-variant); font-size:var(--fs-label); font-weight:700; cursor:pointer; padding:6px 4px}
+.seg button.on{background:var(--surface-3); color:var(--on-surface)}
+.chips{display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:var(--sp-2) 0}
+.chip{border:1px solid var(--outline); background:var(--surface-1); color:var(--on-surface); border-radius:var(--r-full); padding:8px 14px; min-height:40px; font-size:var(--fs-label); font-weight:600; cursor:pointer}
+.chip.on{border-color:var(--brand); color:var(--brand); background:var(--brand-dim)}
+nav.bottom{position:fixed; left:0; right:0; bottom:0; height:calc(var(--nav-h) + var(--mo-sab)); background:var(--surface); border-top:1px solid var(--outline); display:flex; z-index:30; padding-bottom:var(--mo-sab); padding-left:var(--mo-sal); padding-right:var(--mo-sar)}
+nav.bottom button{flex:1; background:none; border:none; color:var(--on-variant); font-size:11px; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; min-height:var(--nav-h)}
+nav.bottom button svg{width:22px; height:22px}
+nav.bottom button.on{color:var(--brand)}
+.sheet{position:fixed; inset:0; z-index:40; display:none}
+.sheet.open{display:block}
+.sheet .scrim{position:absolute; inset:0; background:var(--scrim)}
+.sheet .panel{position:absolute; left:0; right:0; bottom:0; max-height:88vh; overflow:auto; background:var(--surface); border-radius:var(--r-2xl) var(--r-2xl) 0 0; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + var(--mo-sab)); animation:up var(--dur-4) var(--ease-emph-decelerate)}
+.backbtn{display:inline-flex; align-items:center; gap:2px; background:none; border:none; color:var(--accent); font:600 var(--fs-body)/1 var(--font); padding:10px 8px 10px 0; margin:0 0 2px; cursor:pointer; min-height:44px}
+.sheetback{display:inline-flex; align-items:center; gap:2px; background:none; border:none; color:var(--accent); font:600 var(--fs-body)/1 var(--font); padding:6px 8px 6px 0; margin:0 0 4px; cursor:pointer; min-height:40px}
+@keyframes up{from{transform:translateY(24px); opacity:.4} to{transform:none; opacity:1}}
+.kv{display:flex; justify-content:space-between; gap:var(--sp-3); padding:6px 0; border-bottom:1px dashed var(--outline)}
+.kv:last-child{border-bottom:none}
+.kv b{text-align:right}
+.warnbox{border:1px solid var(--warning); background:rgba(251,191,36,.08); border-radius:var(--r-md); padding:var(--sp-3); margin:0 0 var(--sp-2)}
+.listitem{display:flex; align-items:center; gap:var(--sp-3); width:100%; text-align:left; background:var(--surface-1); border:1px solid var(--outline); border-radius:var(--r-md); padding:var(--sp-3); margin:0 0 var(--sp-2); color:var(--on-surface); cursor:pointer; min-height:56px}
+.listitem .nm{font-weight:600}
+.trip{display:flex; gap:var(--sp-3); padding:var(--sp-3) 0; border-bottom:1px solid var(--outline); cursor:pointer}
+.trip:last-child{border-bottom:none}
+.trip .mi{font-size:var(--fs-heading); font-weight:800; white-space:nowrap}
+.trip .meta{min-width:0; flex:1}
+.dayhead{font-size:var(--fs-label); font-weight:700; color:var(--on-variant); margin:var(--sp-4) 0 var(--sp-1); text-transform:uppercase; letter-spacing:.4px}
+.armbtn{width:168px; height:168px; border-radius:50%; border:3px solid var(--brand); background:var(--brand-dim); color:var(--brand); font-size:19px; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; margin:var(--sp-4) auto; transition:transform var(--dur-1) var(--ease-standard)}
+.armbtn:active{transform:scale(.97)}
+.armbtn.armed{border-color:var(--danger); background:var(--danger-dim); color:var(--danger)}
+.armbtn .sub2{font-size:var(--fs-caption); font-weight:600; color:var(--on-variant)}
+.dotlive{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--success); margin-right:6px; animation:pulse 1.6s infinite}
+@keyframes pulse{0%{opacity:1} 50%{opacity:.35} 100%{opacity:1}}
+.toast{position:fixed; left:50%; bottom:calc(var(--nav-h) + 18px + var(--mo-sab)); transform:translateX(-50%); background:var(--surface-3); color:var(--on-surface); padding:10px 18px; border-radius:var(--r-full); box-shadow:var(--el-3); font-size:var(--fs-label); font-weight:600; z-index:60; opacity:0; pointer-events:none; transition:opacity var(--dur-2); max-width:92vw; text-align:center}
+.toast.show{opacity:1}
+details.math{border:1px solid var(--outline); border-radius:var(--r-md); padding:var(--sp-3); margin:0 0 var(--sp-2); background:var(--surface-1)}
+details.math summary{cursor:pointer; font-weight:700; min-height:32px}
+/* ---------- landing / home (design-uplift: one hero visual) ---------- */
+.ringwrap{display:flex; flex-direction:column; align-items:center; padding:var(--sp-2) 0 0}
+.ringbox{position:relative; width:min(232px,68vw); height:min(232px,68vw)}
+.ringbox svg{transform:rotate(-90deg); display:block; width:100%; height:100%}
+/* Kit carve-out (design-uplift #1, same as FastTock): a stroke-dashoffset
+   transition is the only way a progress ring's fill can animate; the
+   carve-out is permitted on progress rings/gauges only. */
+#moRingProg{transition:stroke-dashoffset .65s var(--ease-emph-decelerate)}
+.ringcenter{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 var(--sp-5)}
+.ringcenter .big{font-size:clamp(38px,12vw,52px); line-height:1.05; font-weight:800; letter-spacing:-1px; font-variant-numeric:tabular-nums}
+.ringcenter .lab{font-size:var(--fs-caption); color:var(--on-variant); font-weight:700; letter-spacing:1.1px; text-transform:uppercase}
+.ringcenter .sub2{font-size:var(--fs-label); color:var(--on-variant); margin-top:2px}
+.feat{display:flex; gap:var(--sp-2); padding:6px 0; align-items:flex-start}
+.feat .fi{flex:0 0 auto; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; margin-top:1px}
+.feat .fi.free{background:rgba(52,211,153,.14); color:var(--success)}
+.feat .fi.pro{background:var(--brand-dim); color:var(--brand)}
+.feat .ft{flex:1; min-width:0}
+.step{display:flex; gap:var(--sp-3); padding:9px 0; border-bottom:1px dashed var(--outline)}
+.step:last-child{border-bottom:none}
+.step .n{flex:0 0 auto; width:27px; height:27px; border-radius:50%; background:var(--brand-dim); color:var(--brand); font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; margin-top:1px}
+.step .tx{flex:1; min-width:0}
+.step .tx b{display:block; margin-bottom:1px}
+/* ---------- work week strip + favorites (v1.1) ---------- */
+.weekstrip{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin:var(--sp-2) 0}
+.wday{border:1px solid var(--outline); background:var(--surface-1); border-radius:var(--r-md); padding:7px 2px 6px; text-align:center; min-height:64px; display:flex; flex-direction:column; align-items:center; gap:1px; color:var(--on-variant)}
+.wday .dl{font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase}
+.wday .dn{font-size:17px; font-weight:800; color:var(--on-surface); line-height:20px}
+.wday .dm{font-size:10px; line-height:12px; min-height:12px}
+.wday.work{border-color:var(--brand); color:var(--brand)}
+.wday.today{outline:2px solid var(--brand); outline-offset:-1px}
+button.wday{cursor:pointer; font-family:var(--font)}
+button.wday:active{transform:scale(.97)}
+.wday .logged{color:var(--success); font-weight:700}
+.favrow{display:flex; align-items:center; gap:var(--sp-3); padding:9px 0; border-bottom:1px dashed var(--outline)}
+.favrow:last-child{border-bottom:none}
+.favrow .fi2{flex:1; min-width:0}
+select.mini,input.mini{min-height:40px}
+.switchrow{display:flex; align-items:center; gap:var(--sp-3); padding:8px 0}
+.switchrow .tx{flex:1; min-width:0}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  .view.active{animation:none}
+  .dotlive{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="row">
+    <div class="mark homenav" role="button" aria-label="Home — what Mileage Once does and how to use it" tabindex="0"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19c4-1 5-4 6-7 1-2.6 2-5 5-6 1.8-.6 3.5-.2 5 .5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.5 4.6"/><circle cx="4.5" cy="19" r="2.4" fill="#38bdf8"/><path d="M20.2 3.6c.9 1.2.8 2.9-.2 4l-2.3 2.5-2.4-2.4 2.4-2.5c.7-.8 1.6-1.3 2.5-1.6z" fill="#38bdf8"/></svg></div>
+    <div class="t homenav">
+      <div class="name">Mileage Once</div>
+      <div class="sub" id="hdrVehicle">My vehicle</div>
+    </div>
+    <button class="prochip" id="hdrPro">PRO · $0.99</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ HOME / LANDING ============ -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="ringwrap">
+        <div class="ringbox">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="moGrad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#0284c7"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#7dd3fc"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="84" fill="none" stroke="var(--surface-3)" stroke-width="13"/>
+            <circle id="moRingProg" cx="100" cy="100" r="84" fill="none" stroke="url(#moGrad)" stroke-width="13" stroke-linecap="round" stroke-dasharray="527.79" stroke-dashoffset="527.79"/>
+          </svg>
+          <div class="ringcenter">
+            <div class="lab" id="homeRingLab">Business miles</div>
+            <div class="big" id="homeRingBig">0.0</div>
+            <div class="sub2" id="homeRingSub">this month</div>
+          </div>
+        </div>
+      </div>
+      <p class="small" id="homeRingVal" style="text-align:center; margin:10px 0 2px">No trips logged yet this month.</p>
+      <div id="homePills" style="text-align:center; margin-top:8px"></div>
+      <div class="grid2" style="margin-top:14px">
+        <button class="btn primary" id="btnHomeTrack">Track a drive</button>
+        <button class="btn" id="btnHomeTrips">See my trips</button>
+      </div>
+    </div>
+
+    <div id="homeWeek"></div>
+    <div id="homeQuick"></div>
+
+    <div class="card">
+      <h3>What Mileage Once does</h3>
+      <p class="small">Mileage Once is a mileage log for people who drive for work. Tap <b>ARM</b> before a drive and it records the trip while you drive; afterwards you tap <b>Business</b> or <b>Personal</b> and it becomes a proper record — miles, value at your rate, purpose, vehicle. Missed a drive? Add it by hand; manual trips count exactly the same, everywhere.</p>
+      <p class="small">When you need the paperwork, it adds everything up and exports a clean CSV, or a formatted PDF report — generated right on this phone.</p>
+      <p class="small"><b>Private by construction:</b> there is no account, no server and no ads — and the app has <b>no internet permission at all</b>, so your trips physically cannot leave this phone through the app. It never tracks in the background either: nothing is recorded until you tap ARM, a notification you can see stays up the whole time it is armed, and it only ever uses “while in use” location. You arm it, you see it, you stop it.</p>
+    </div>
+
+    <div class="card">
+      <h3>What's inside</h3>
+      <p class="small muted" style="margin:4px 0 2px">Free, forever — the logbook itself:</p>
+      <div class="feat"><span class="fi free">✓</span><div class="ft"><b>Armed GPS trip tracking</b><div class="small muted">Tap ARM before you drive; the trip is measured from the drive itself and lands in your log when you stop.</div></div></div>
+      <div class="feat"><span class="fi free">✓</span><div class="ft"><b>Unlimited manual trips</b><div class="small muted">Forgot to arm it? Type the trip in — it counts exactly the same in totals, stats and exports.</div></div></div>
+      <div class="feat"><span class="fi free">✓</span><div class="ft"><b>One-tap classify</b><div class="small muted">Business, Personal, Medical or Charitable — one tap per trip, purpose note included.</div></div></div>
+      <div class="feat"><span class="fi free">✓</span><div class="ft"><b>CSV export, any period</b><div class="small muted">This month, last month, the year, or a custom range — a spreadsheet-ready file, made on your phone.</div></div></div>
+      <div class="feat"><span class="fi free">✓</span><div class="ft"><b>Month &amp; year totals</b><div class="small muted">Business miles and their estimated value at your rate, always current. One vehicle included.</div></div></div>
+      <div class="feat"><span class="fi free">✓</span><div class="ft"><b>Favorite places &amp; routes</b><div class="small muted">Save the drives you make every week — home to the station and back — and log each one with a single tap, miles and classification already filled in. Three routes free.</div></div></div>
+      <div class="feat"><span class="fi free">✓</span><div class="ft"><b>Work week planner</b><div class="small muted">Tell it your work days — fixed weekdays or a rotating shift cycle — and your home page shows your week, the commute miles to expect, and a one-tap log on work days. Planning only: nothing is ever logged until you tap.</div></div></div>
+      <p class="small muted" style="margin:12px 0 2px">Pro — <b>$0.99 once</b>, no subscription, ever — the paperwork:</p>
+      <div class="feat"><span class="fi pro">$</span><div class="ft"><b>PDF tax report</b><div class="small muted">Totals by category with the rate applied, plus the full trip list — the file you hand to a tax pro.</div></div></div>
+      <div class="feat"><span class="fi pro">$</span><div class="ft"><b>Multiple vehicles</b><div class="small muted">Every vehicle you run, each trip stamped with the one you drove.</div></div></div>
+      <div class="feat"><span class="fi pro">$</span><div class="ft"><b>Custom categories &amp; rates</b><div class="small muted">Your own categories, each with its own per-mile rate.</div></div></div>
+      <div class="feat"><span class="fi pro">$</span><div class="ft"><b>Full stats</b><div class="small muted">Breakdowns by category and vehicle, the last six months side by side, and all-time numbers.</div></div></div>
+      <div class="feat"><span class="fi pro">$</span><div class="ft"><b>Unlimited favorite routes</b><div class="small muted">More than three usual drives? Pro lifts the favorite-route cap.</div></div></div>
+      <div class="feat"><span class="fi pro">$</span><div class="ft"><b>Plan vs actual</b><div class="small muted">This month’s planned commute miles next to the business miles you actually logged — see the gap before tax time, not during it.</div></div></div>
+      <div id="homeProBtn"></div>
+    </div>
+
+    <div class="card">
+      <h3>How to use it</h3>
+      <div class="step"><span class="n">1</span><div class="tx"><b>Arm tracking before a drive</b><span class="small muted">Open the <b>Track</b> tab and tap <b>ARM</b> before you set off. A persistent notification shows the whole time it is armed — that's deliberate: tracking you can see. Tap <b>DISARM</b> when you're done driving. (First time only: Android asks for “while in use” location — that's the only location access this app ever requests.)</span></div></div>
+      <div class="step"><span class="n">2</span><div class="tx"><b>Classify the trip</b><span class="small muted">Finished drives land in <b>Trips</b> unclassified. Tap <b>Business</b> or <b>Personal</b> right in the list, or open the trip to pick any category and add a purpose note — the purpose is what turns a line of miles into a record.</span></div></div>
+      <div class="step"><span class="n">3</span><div class="tx"><b>Add a trip you missed</b><span class="small muted"><b>Trips → + Add trip.</b> Date, start and end times, and miles — or enter the odometer start and end and the miles fill themselves in. Manual trips are unlimited and count the same as GPS trips.</span></div></div>
+      <div class="step"><span class="n">4</span><div class="tx"><b>Set your rate</b><span class="small muted"><b>More → Categories &amp; rates.</b> The business rate starts at the current IRS reference rate; it is a reference value you control, never tax advice. Change it any time and every total in the app recomputes. Verify the current figure at irs.gov.</span></div></div>
+      <div class="step"><span class="n">5</span><div class="tx"><b>Read your totals</b><span class="small muted">The ring on this page and the <b>Stats</b> tab show business miles and estimated value for this month and this year, live. Pro adds the by-category and by-vehicle breakdowns and a six-month view.</span></div></div>
+      <div class="step"><span class="n">6</span><div class="tx"><b>Export when you need it</b><span class="small muted"><b>Export</b> tab: pick a period, then take the CSV (free) or the formatted PDF tax report (Pro). Files are created on this phone and saved to the app's exports folder.</span></div></div>
+      <div class="step"><span class="n">7</span><div class="tx"><b>Back up your log</b><span class="small muted"><b>More → Your data → Save a backup file</b>, and keep the file somewhere safe. There is no cloud copy — uninstalling the app erases the log, so the backup is the safety net. Restore pastes it back onto this phone or a new one.</span></div></div>
+      <div class="step"><span class="n">8</span><div class="tx"><b>Save your usual drives</b><span class="small muted"><b>More → Favorite places &amp; routes</b>: save places like Home and the station, then a route between them with its usual miles. From then on, one tap on the home page logs the whole drive. Set up the <b>Work week planner</b> (also under More) with your work days and commute route, and work days get a week strip, expected miles and one-tap commute logging — the planner never logs anything by itself.</span></div></div>
+    </div>
+
+    <p class="caption">Record-keeping aid only — not tax, legal or financial advice. Mileage rates shown are reference values published by the IRS; verify the current rate at irs.gov and confirm your records with a qualified tax professional.</p>
+  </section>
+
+  <!-- ============ TRIPS ============ -->
+  <section class="view" id="view-trips">
+    <div class="hero">
+      <div class="small muted" id="heroMonth">This month</div>
+      <div style="margin:6px 0 2px"><span class="big" id="heroMiles">0.0</span> <span class="unit">business mi</span></div>
+      <div class="small" id="heroValue">≈ $0.00 at your mileage rate</div>
+      <div style="margin-top:10px" id="heroPills"></div>
+    </div>
+    <div id="unclassBox"></div>
+    <div class="rowflex">
+      <h2 style="flex:1">Trips</h2>
+      <button class="btn primary" id="btnAddTrip">+ Add trip</button>
+    </div>
+    <div class="seg" id="tripFilter" style="margin:10px 0">
+      <button data-f="all" class="on">All</button>
+      <button data-f="business">Business</button>
+      <button data-f="personal">Personal</button>
+      <button data-f="unclassified">To classify</button>
+    </div>
+    <div id="tripList"></div>
+    <p class="caption" style="margin-top:14px">Trips recorded by GPS are measured from the drive itself; every distance stays editable — your odometer wins. Tap any trip to fix its miles, category or purpose.</p>
+  </section>
+
+  <!-- ============ TRACK ============ -->
+  <section class="view" id="view-track">
+    <h2>Track drives</h2>
+    <p class="small muted" style="margin:4px 0 0">Arm tracking before you drive. While armed, Mileage Once watches for movement and logs each drive for you — then you classify it. Nothing is tracked while disarmed, and v1 never asks for background (“always”) location.</p>
+    <div id="permBox"></div>
+    <button class="armbtn" id="armBtn"><span id="armLabel">ARM</span><span class="sub2" id="armSub">tap before you drive</span></button>
+    <div class="card">
+      <div class="kv"><span class="muted">Status</span><b id="trkStatus">Not armed</b></div>
+      <div class="kv"><span class="muted">Current trip</span><b id="trkTrip">—</b></div>
+      <div class="kv"><span class="muted">Speed now</span><b id="trkSpeed">—</b></div>
+      <div class="kv"><span class="muted">GPS fixes this session</span><b id="trkFixes">0</b></div>
+      <div class="kv"><span class="muted">Short hops discarded</span><b id="trkDiscarded">0</b></div>
+    </div>
+    <details class="math">
+      <summary>How tracking works — the honest version</summary>
+      <p class="small">Armed tracking runs as a foreground service: you’ll see a persistent notification the whole time it’s on. That notification is deliberate — tracking you can see, never tracking in secret.</p>
+      <p class="small">A trip starts after you’ve been moving at driving speed for a few seconds and ends after you’ve been stopped for about 90 seconds. Hops under 0.15 miles are discarded as GPS noise. Distances are summed from GPS points, filtered for bad fixes and impossible jumps — expect them to land within a few percent of your odometer, and edit any trip where they don’t.</p>
+      <p class="small">Because v1 uses “while in use” location only, tracking runs while the service is armed — if the app is force-stopped from system settings, tracking stops too (Android gives no app a way around that, whatever it claims). Your trip history is stored only on this phone. There is no server and the app has no internet permission at all.</p>
+    </details>
+    <details class="math">
+      <summary>Missed a drive?</summary>
+      <p class="small">Add it by hand — manual trips are unlimited and count exactly the same in your totals, stats and exports.</p>
+      <button class="btn block" id="btnAddTrip2">+ Add a trip manually</button>
+    </details>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="view" id="view-stats">
+    <h2>Stats</h2>
+    <p class="small muted" style="margin:4px 0 12px">What your miles are worth at the rates in Categories &amp; rates.</p>
+    <div class="grid2">
+      <div class="stat"><div class="v" id="stMonthBiz">0.0</div><div class="k">Business mi · this month</div></div>
+      <div class="stat"><div class="v" id="stMonthVal">$0</div><div class="k">Est. value · this month</div></div>
+      <div class="stat"><div class="v" id="stYearBiz">0.0</div><div class="k">Business mi · this year</div></div>
+      <div class="stat"><div class="v" id="stYearVal">$0</div><div class="k">Est. value · this year</div></div>
+    </div>
+    <div style="height:12px"></div>
+    <div id="statsPro"></div>
+  </section>
+
+  <!-- ============ EXPORT ============ -->
+  <section class="view" id="view-export">
+    <h2>Export</h2>
+    <p class="small muted" style="margin:4px 0 12px">Your log, out of the app. Exports are generated on this phone and saved to the app’s exports folder.</p>
+    <label class="flabel">Period</label>
+    <div class="seg" id="expPeriod">
+      <button data-p="month" class="on">This month</button>
+      <button data-p="lastmonth">Last month</button>
+      <button data-p="year">This year</button>
+      <button data-p="all">All</button>
+      <button data-p="custom">Custom</button>
+    </div>
+    <div id="expCustom" style="display:none">
+      <div class="grid2">
+        <div><label class="flabel">From</label><input type="date" id="expFrom"></div>
+        <div><label class="flabel">To</label><input type="date" id="expTo"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="kv"><span class="muted">Trips in period</span><b id="expCount">0</b></div>
+      <div class="kv"><span class="muted">Total miles</span><b id="expMiles">0.0</b></div>
+      <div class="kv"><span class="muted">Deductible-category miles</span><b id="expDedMiles">0.0</b></div>
+      <div class="kv"><span class="muted">Estimated value</span><b id="expValue">$0.00</b></div>
+    </div>
+    <button class="btn primary block" id="btnCsv">Export CSV (free)</button>
+    <div style="height:8px"></div>
+    <button class="btn block" id="btnPdf">Export PDF tax report</button>
+    <p class="caption" style="margin-top:10px">The PDF is a formatted report: totals by category with the rate applied to each, plus the full trip list. Rates are reference values you control under More → Categories &amp; rates — this app keeps records; it is not tax advice.</p>
+  </section>
+
+  <!-- ============ MORE ============ -->
+  <section class="view" id="view-more">
+    <h2>More</h2>
+    <div style="height:10px"></div>
+    <div id="moreList"></div>
+    <div class="card">
+      <h3>Mileage Once</h3>
+      <p class="small muted">A pay-once mileage log for people who drive for work. No subscription, no account, no ads — and no internet permission, so your trips physically cannot leave this phone through the app.</p>
+      <p class="small muted">Record-keeping aid only — not tax, legal or financial advice. Mileage rates shown are reference values published by the IRS; verify the current rate at irs.gov and confirm your records with a qualified tax professional.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ TRIP EDIT SHEET ============ -->
+<div class="sheet" id="sheet-trip">
+  <div class="scrim" data-close="sheet-trip"></div>
+  <div class="panel">
+    <button class="sheetback" data-close="sheet-trip">‹ Back</button>
+    <h3 id="tripSheetTitle">Trip</h3>
+    <div id="tripGpsNote" class="caption" style="margin-top:2px"></div>
+    <label class="flabel">Date</label>
+    <input type="date" id="tDate">
+    <div class="grid2">
+      <div><label class="flabel">Start time</label><input type="time" id="tStart"></div>
+      <div><label class="flabel">End time</label><input type="time" id="tEnd"></div>
+    </div>
+    <label class="flabel">Miles</label>
+    <input type="number" id="tMiles" inputmode="decimal" min="0" step="0.1">
+    <div class="grid2">
+      <div><label class="flabel">Odometer start (optional)</label><input type="number" id="tOdoStart" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 104200.0"></div>
+      <div><label class="flabel">Odometer end (optional)</label><input type="number" id="tOdoEnd" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 104212.4"></div>
+    </div>
+    <p class="caption">Fill both odometer fields and miles fills itself from the difference.</p>
+    <label class="flabel">Category — tap to classify</label>
+    <div class="chips" id="tCats"></div>
+    <label class="flabel">Vehicle</label>
+    <select id="tVehicle"></select>
+    <label class="flabel">Purpose / note</label>
+    <input type="text" id="tPurpose" placeholder="e.g. Client visit — Smith job">
+    <div style="height:14px"></div>
+    <button class="btn primary block" id="btnTripSave">Save trip</button>
+    <div style="height:8px"></div>
+    <button class="btn block" data-close="sheet-trip">Cancel</button>
+    <div id="tripDeleteWrap" style="margin-top:14px">
+      <button class="btn danger block" id="btnTripDelete">Delete trip</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VEHICLE SHEET ============ -->
+<div class="sheet" id="sheet-vehicle">
+  <div class="scrim" data-close="sheet-vehicle"></div>
+  <div class="panel">
+    <button class="sheetback" data-close="sheet-vehicle">‹ Back</button>
+    <h3 id="vehSheetTitle">Vehicle</h3>
+    <label class="flabel">Name</label>
+    <input type="text" id="vName" placeholder="e.g. 2017 Wrangler">
+    <div style="height:14px"></div>
+    <button class="btn primary block" id="btnVehSave">Save vehicle</button>
+    <div style="height:8px"></div>
+    <button class="btn block" data-close="sheet-vehicle">Cancel</button>
+    <div id="vehDeleteWrap" style="margin-top:14px">
+      <button class="btn danger block" id="btnVehDelete">Delete vehicle</button>
+      <p class="caption" style="margin-top:6px">Trips keep the vehicle name they were logged under; deleting a vehicle never deletes trips.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CATEGORY SHEET ============ -->
+<div class="sheet" id="sheet-category">
+  <div class="scrim" data-close="sheet-category"></div>
+  <div class="panel">
+    <button class="sheetback" data-close="sheet-category">‹ Back</button>
+    <h3 id="catSheetTitle">Category</h3>
+    <label class="flabel">Name</label>
+    <input type="text" id="cName" placeholder="e.g. Delivery">
+    <label class="flabel">Mileage rate ($ / mile)</label>
+    <input type="number" id="cRate" inputmode="decimal" min="0" step="0.001">
+    <p class="caption">The rate is applied to this category’s miles in stats and exports. It is a reference value you control — not tax advice.</p>
+    <div style="height:14px"></div>
+    <button class="btn primary block" id="btnCatSave">Save category</button>
+    <div style="height:8px"></div>
+    <button class="btn block" data-close="sheet-category">Cancel</button>
+    <div id="catDeleteWrap" style="margin-top:14px">
+      <button class="btn danger block" id="btnCatDelete">Delete category</button>
+      <p class="caption" style="margin-top:6px">Trips in a deleted category move to Unclassified so no miles are ever lost.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FAVORITE PLACE SHEET ============ -->
+<div class="sheet" id="sheet-place">
+  <div class="scrim" data-close="sheet-place"></div>
+  <div class="panel">
+    <button class="sheetback" data-close="sheet-place">‹ Back</button>
+    <h3 id="placeSheetTitle">Favorite place</h3>
+    <label class="flabel">Name</label>
+    <input type="text" id="pName" placeholder="e.g. Home, Station 7, Office">
+    <label class="flabel">Note (optional)</label>
+    <input type="text" id="pNote" placeholder="e.g. Night-shift parking round the back">
+    <label class="flabel">Coordinates (optional)</label>
+    <p class="small muted" id="pCoords" style="margin:0 0 8px">Not saved — a place works fine as just a name.</p>
+    <div class="rowflex">
+      <button class="btn" id="btnPlaceLoc" style="flex:1">Use current location</button>
+      <button class="btn ghost" id="btnPlaceLocClear" style="display:none">Clear</button>
+    </div>
+    <p class="caption" style="margin-top:8px">Coordinates are captured only when you tap, while the app is open, and are stored only on this phone — the app has no internet permission, so they cannot be sent anywhere. They’re a label for your records; Mileage Once does no maps or address lookup.</p>
+    <div style="height:14px"></div>
+    <button class="btn primary block" id="btnPlaceSave">Save place</button>
+    <div style="height:8px"></div>
+    <button class="btn block" data-close="sheet-place">Cancel</button>
+    <div id="placeDeleteWrap" style="margin-top:14px">
+      <button class="btn danger block" id="btnPlaceDelete">Delete place</button>
+      <p class="caption" style="margin-top:6px">Routes keep the place name they were saved with; deleting a place never deletes routes or trips.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FAVORITE ROUTE SHEET ============ -->
+<div class="sheet" id="sheet-route">
+  <div class="scrim" data-close="sheet-route"></div>
+  <div class="panel">
+    <button class="sheetback" data-close="sheet-route">‹ Back</button>
+    <h3 id="routeSheetTitle">Favorite route</h3>
+    <label class="flabel">Route name (optional)</label>
+    <input type="text" id="rName" placeholder="e.g. Commute">
+    <label class="flabel">From</label>
+    <select id="rFromSel"></select>
+    <input type="text" id="rFromText" placeholder="Or type the start point" style="margin-top:8px">
+    <label class="flabel">To</label>
+    <select id="rToSel"></select>
+    <input type="text" id="rToText" placeholder="Or type the end point" style="margin-top:8px">
+    <label class="flabel">Miles — one way</label>
+    <input type="number" id="rMiles" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 12.4">
+    <p class="caption">Set it once from your odometer. One tap on the route logs exactly these miles — and every logged trip stays editable.</p>
+    <label class="flabel">Trip shape</label>
+    <div class="seg" id="rShape">
+      <button data-sh="oneway" class="on">One way</button>
+      <button data-sh="round">Round trip (2 legs)</button>
+    </div>
+    <label class="flabel">Classify as</label>
+    <div class="chips" id="rCats"></div>
+    <div style="height:14px"></div>
+    <button class="btn primary block" id="btnRouteSave">Save route</button>
+    <div style="height:8px"></div>
+    <button class="btn block" data-close="sheet-route">Cancel</button>
+    <div id="routeDeleteWrap" style="margin-top:14px">
+      <button class="btn danger block" id="btnRouteDelete">Delete route</button>
+      <p class="caption" style="margin-top:6px">Trips already logged from this route stay in your log.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM SHEET ============ -->
+<div class="sheet" id="sheet-confirm">
+  <div class="scrim" data-close="sheet-confirm"></div>
+  <div class="panel">
+    <button class="sheetback" data-close="sheet-confirm">‹ Back</button>
+    <h3 id="cfTitle">Are you sure?</h3>
+    <p class="small muted" id="cfText"></p>
+    <div style="height:12px"></div>
+    <button class="btn danger block" id="cfYes">Yes</button>
+    <div style="height:8px"></div>
+    <button class="btn block" data-close="sheet-confirm">Cancel</button>
+  </div>
+</div>
+
+<nav class="bottom" id="bottomnav">
+  <button data-goto="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg>Trips</button>
+  <button data-goto="track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>Track</button>
+  <button data-goto="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
+  <button data-goto="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>Export</button>
+  <button data-goto="more"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>More</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* Mileage Once — state + core. All data lives in localStorage on-device.
+   GPS trips arrive from the native TrackingService via TrackBridge. */
+const LSKEY = "mo_v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT=null;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+function uid(p){ return (p||"id")+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* IRS reference rates (cents/mile), labeled reference-only in the UI.
+   Business: Notice 2026-10 set 72.5c for Jan–Jun 2026; Announcement 2026-11
+   raised Jul–Dec 2026 to 76c. Medical/moving Jul–Dec 2026: 23.5c.
+   Charitable: 14c by statute. Users can edit every rate. */
+const REF = { business:0.76, medical:0.235, charitable:0.14, personal:0 };
+
+let S = null;
+function builtinCats(){
+  return [
+    {id:"business", name:"Business", builtin:true},
+    {id:"personal", name:"Personal", builtin:true},
+    {id:"medical", name:"Medical", builtin:true},
+    {id:"charitable", name:"Charitable", builtin:true}
+  ];
+}
+function defaultPlanner(){
+  return {
+    mode: "none",                                   // "none" | "fixed" | "cycle"
+    weekdays: [true,true,true,true,true,false,false], // Mon..Sun (fixed mode)
+    cycleStart: dstr(Date.now()),                   // first day of the cycle (cycle mode)
+    cycleLen: 3,                                    // 2..7
+    cycleWork: [true,false,false],                  // work flags inside one cycle
+    workPlaceId: null,                              // favorite place = work location
+    commuteRouteId: null,                           // favorite route = the commute
+    reminder: false,                                // work-day morning nudge (native alarm)
+    reminderTime: "07:00"
+  };
+}
+function defaultState(){
+  return {
+    trips: [],
+    vehicles: [ {id:"v1", name:"My vehicle"} ],
+    activeVehicleId: "v1",
+    categories: builtinCats(),
+    catRates: {},              // categoryId -> custom rate (Pro); builtins fall back to settings.rate / REF
+    settings: { rate: 0.76, theme: "dark" },
+    pro: false,
+    promo: null,               // {source:"promo", hash, grantedAt} — fleet promo standard
+    favorites: [],             // places: {id, name, note, lat, lon} — label-only by design
+    favRoutes: [],             // {id, name, fromId, fromText, toId, toText, miles (one-way), roundTrip, category}
+    planner: defaultPlanner(),
+    importedNative: []         // native trip ids already imported (dedupe)
+  };
+}
+/* Fill any v1.1 fields an older (vc2) state or backup doesn't carry, and
+   keep the shapes honest. Safe to call on any parsed state. */
+function normalizeState(){
+  if(!Array.isArray(S.favorites)) S.favorites = [];
+  if(!Array.isArray(S.favRoutes)) S.favRoutes = [];
+  if(!S.planner || typeof S.planner !== "object" || Array.isArray(S.planner)) S.planner = defaultPlanner();
+  else {
+    S.planner = Object.assign(defaultPlanner(), S.planner);
+    if(!Array.isArray(S.planner.weekdays) || S.planner.weekdays.length !== 7) S.planner.weekdays = defaultPlanner().weekdays;
+    if(!Array.isArray(S.planner.cycleWork) || !S.planner.cycleWork.length) S.planner.cycleWork = [true];
+    S.planner.cycleLen = Math.min(7, Math.max(2, S.planner.cycleWork.length || S.planner.cycleLen || 3));
+    S.planner.cycleWork = S.planner.cycleWork.slice(0, S.planner.cycleLen);
+    while(S.planner.cycleWork.length < S.planner.cycleLen) S.planner.cycleWork.push(false);
+    if(["none","fixed","cycle"].indexOf(S.planner.mode) < 0) S.planner.mode = "none";
+  }
+  if(S.promo && S.promo.source !== "promo") S.promo = null;
+}
+function parseDateLocal(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||""));
+  if(!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3]);
+}
+function load(){
+  try{ const raw = localStorage.getItem(LSKEY); if(raw){ const p = JSON.parse(raw); if(p && Array.isArray(p.trips) && Array.isArray(p.vehicles)){ S = Object.assign(defaultState(), p);
+    // migration: backfill the vehicle-name snapshot on older trips
+    for(const t of S.trips){ if(t && !t.vehicleName){ const v = (S.vehicles||[]).find(x=>x.id===t.vehicleId); if(v) t.vehicleName = v.name; } }
+    return; } } }catch(e){}
+  S = defaultState(); save();
+}
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(S)); }catch(e){} }
+
+function isPro(){ return !!S.pro || (window.__billing && window.__billing.owned); }
+
+function catById(id){ return S.categories.find(c=>c.id===id) || null; }
+function vehicleById(id){ return S.vehicles.find(v=>v.id===id) || null; }
+/* Trips snapshot their vehicle name at log time so deleting a vehicle later
+   never blanks the name on its trips (the promise the Vehicles screen makes). */
+function vehNameOf(t){ if(!t) return ""; if(t.vehicleName) return t.vehicleName; const v = vehicleById(t.vehicleId); return v ? v.name : ""; }
+function rateFor(catId){
+  if(catId && S.catRates && S.catRates[catId] != null) return S.catRates[catId];
+  if(catId === "business") return S.settings.rate;
+  if(catId && REF[catId] != null) return REF[catId];
+  return 0;
+}
+function isDeductible(catId){ return rateFor(catId) > 0; }
+/* Money: integer cents everywhere. amount = round(miles * rate * 100). */
+function amountCents(miles, rate){ return Math.round(miles * rate * 100); }
+function fmtMoney(cents){ const neg = cents<0; const a = Math.abs(cents); return (neg?"-$":"$") + Math.floor(a/100).toLocaleString() + "." + String(a%100).padStart(2,"0"); }
+function fmtMi(m){ return (Math.round(m*10)/10).toLocaleString(undefined,{minimumFractionDigits:1, maximumFractionDigits:1}); }
+function tripAmountCents(t){ return amountCents(t.miles, rateFor(t.category)); }
+
+function dstr(ms){ const d=new Date(ms); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function tstr(ms){ const d=new Date(ms); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function parseDT(dateVal, timeVal){ const t = Date.parse(dateVal+"T"+(timeVal||"12:00")); return isNaN(t)? Date.now() : t; }
+function dayLabel(ms){
+  const now = new Date(); const d = new Date(ms);
+  const sameDay = (a,b)=> a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  if(sameDay(d, now)) return "Today";
+  const y = new Date(now); y.setDate(now.getDate()-1);
+  if(sameDay(d, y)) return "Yesterday";
+  return d.toLocaleDateString(undefined,{weekday:"short", month:"short", day:"numeric", year:"numeric"});
+}
+function timeLabel(ms){ return new Date(ms).toLocaleTimeString(undefined,{hour:"numeric", minute:"2-digit"}); }
+function monthRange(offset){ const n=new Date(); const s=new Date(n.getFullYear(), n.getMonth()+(offset||0), 1); const e=new Date(n.getFullYear(), n.getMonth()+(offset||0)+1, 1); return [s.getTime(), e.getTime()]; }
+function yearRange(){ const n=new Date(); return [new Date(n.getFullYear(),0,1).getTime(), new Date(n.getFullYear()+1,0,1).getTime()]; }
+function tripsIn(from, to){ return S.trips.filter(t=> t.start>=from && t.start<to); }
+function sumMiles(list){ return list.reduce((a,t)=>a+(+t.miles||0),0); }
+function sumBizMiles(list){ return list.filter(t=>t.category==="business").reduce((a,t)=>a+(+t.miles||0),0); }
+function sumValueCents(list){ return list.reduce((a,t)=>a+tripAmountCents(t),0); }
+
+/* ---------- navigation ---------- */
+let curView = "home";
+function goto(v){
+  curView = v;
+  subView = null;
+  document.querySelectorAll(".view").forEach(el=>el.classList.toggle("active", el.id==="view-"+v));
+  document.querySelectorAll("#bottomnav button").forEach(b=>b.classList.toggle("on", b.dataset.goto===v));
+  window.scrollTo(0,0);
+  render();
+}
+document.querySelectorAll("[data-goto]").forEach(b=> b.addEventListener("click", ()=> goto(b.dataset.goto)));
+document.querySelectorAll(".homenav").forEach(el=> el.addEventListener("click", ()=> goto("home")));
+$("btnHomeTrack").addEventListener("click", ()=> goto("track"));
+$("btnHomeTrips").addEventListener("click", ()=> goto("trips"));
+
+/* ---------- back navigation (BACK-NAV-STANDARD.md) ----------
+   One history, two controls: every sub-screen shows a visible ‹ control
+   and the Android system Back does exactly the same thing. Order: close
+   the topmost open sheet first, then leave a More sub-view for the More
+   list. At a top-level tab nothing is consumed — the native side exits,
+   which the standard allows. Back never dead-ends and never exits from
+   a sub-screen. */
+let subView = null;        // More sub-view on screen ("vehicles", "cats",
+                           // "data", "favorites", "planner") or null
+let sheetStack = [];       // open sheet ids, topmost last
+function openSheet(id){ $(id).classList.add("open"); if(sheetStack.indexOf(id) < 0) sheetStack.push(id); }
+function closeSheet(id){ $(id).classList.remove("open"); sheetStack = sheetStack.filter(x=>x!==id); }
+document.querySelectorAll("[data-close]").forEach(el=> el.addEventListener("click", ()=> closeSheet(el.dataset.close)));
+function closeSubView(){
+  subView = null;
+  const box = $("moreSub");
+  if(box) box.innerHTML = "";
+  window.scrollTo(0,0);
+}
+function subBackHtml(){ return '<button class="backbtn" id="subBack">‹ More</button>'; }
+function wireSubBack(){ const b = $("subBack"); if(b) b.addEventListener("click", closeSubView); }
+window.__moBack = function(){
+  if(sheetStack.length){ closeSheet(sheetStack[sheetStack.length-1]); return true; }
+  if(subView){ closeSubView(); return true; }
+  return false;
+};
+
+let confirmCb = null;
+function askConfirm(title, text, yesLabel, cb){
+  $("cfTitle").textContent = title; $("cfText").textContent = text; $("cfYes").textContent = yesLabel||"Yes";
+  confirmCb = cb; openSheet("sheet-confirm");
+}
+$("cfYes").addEventListener("click", ()=>{ closeSheet("sheet-confirm"); if(confirmCb){ const cb=confirmCb; confirmCb=null; cb(); } });
+
+/* ---------- HOME / LANDING ---------- */
+function renderHome(){
+  const [ms, me] = monthRange(0);
+  const mList = tripsIn(ms, me);
+  const biz = sumBizMiles(mList), tot = sumMiles(mList);
+  const frac = tot > 0 ? Math.min(1, biz / tot) : 0;
+  const C = 527.79; /* 2π × r84 */
+  $("moRingProg").style.strokeDashoffset = (C * (1 - frac)).toFixed(2);
+  $("homeRingLab").textContent = "Business miles · " + new Date().toLocaleDateString(undefined, {month:"long"});
+  $("homeRingBig").textContent = fmtMi(biz);
+  $("homeRingSub").textContent = tot > 0 ? ("of " + fmtMi(tot) + " mi driven this month") : "this month";
+  const bizCents = mList.filter(t=>t.category==="business").reduce((a,t)=>a+tripAmountCents(t),0);
+  $("homeRingVal").innerHTML = tot > 0
+    ? "≈ <b>" + fmtMoney(bizCents) + "</b> of deductible value so far · " + Math.round(frac*100) + "% of this month's miles are business"
+    : "No trips yet this month. Arm tracking before your next drive — or add a trip by hand; both count the same.";
+  const unc = S.trips.filter(t=>!t.category).length;
+  $("homePills").innerHTML =
+    '<span class="pill info">' + mList.length + ' trips this month</span> ' +
+    (unc ? '<span class="pill warn">' + unc + ' to classify</span>' : '<span class="pill ok">All classified</span>');
+  $("homeProBtn").innerHTML = isPro()
+    ? '<p class="caption" style="margin-top:10px">Pro is on — the PDF report, extra vehicles, custom categories &amp; rates and full stats are all unlocked. Thank you.</p>'
+    : '<div style="height:10px"></div><button class="btn primary block" id="btnHomePro">Unlock Pro — $0.99 once</button>';
+  const bp = $("btnHomePro");
+  if(bp) bp.addEventListener("click", ()=>{ goto("more"); setTimeout(()=>{ const el=$("proCard"); if(el) el.scrollIntoView({behavior:"smooth"}); }, 80); });
+  renderWeekStrip();
+  renderQuickLog();
+}
+
+/* ---------- native GPS trip import ---------- */
+function importNativeTrips(){
+  if(!window.TrackBridge || !TrackBridge.getPendingTrips) return 0;
+  let added = 0;
+  try{
+    const arr = JSON.parse(TrackBridge.getPendingTrips() || "[]");
+    for(const nt of arr){
+      if(!nt || !nt.id) continue;
+      if(S.importedNative.includes(nt.id)) { try{ TrackBridge.ackTrip(nt.id); }catch(e){} continue; }
+      S.trips.push({
+        id: uid("t"), nativeId: nt.id,
+        start: nt.start, end: nt.end, miles: Math.round((nt.miles||0)*10)/10,
+        category: null, purpose: "", vehicleId: S.activeVehicleId,
+        vehicleName: (vehicleById(S.activeVehicleId)||{}).name || "",
+        source: "gps", odoStart: null, odoEnd: null
+      });
+      S.importedNative.push(nt.id);
+      try{ TrackBridge.ackTrip(nt.id); }catch(e){}
+      added++;
+    }
+    if(added) save();
+  }catch(e){}
+  return added;
+}
+
+/* ---------- TRIPS view ---------- */
+let tripFilter = "all";
+$("tripFilter").querySelectorAll("button").forEach(b=> b.addEventListener("click", ()=>{
+  tripFilter = b.dataset.f;
+  $("tripFilter").querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
+  renderTrips();
+}));
+function catChipLabel(t){
+  if(!t.category) return '<span class="pill warn">Classify</span>';
+  const c = catById(t.category);
+  return '<span class="pill '+(t.category==="business"?"info":"mut")+'">'+esc(c?c.name:t.category)+'</span>';
+}
+function renderTrips(){
+  const [ms, me] = monthRange(0);
+  const mList = tripsIn(ms, me);
+  $("heroMonth").textContent = new Date().toLocaleDateString(undefined,{month:"long", year:"numeric"}) + " · business miles";
+  $("heroMiles").textContent = fmtMi(sumBizMiles(mList));
+  const bizCents = mList.filter(t=>t.category==="business").reduce((a,t)=>a+tripAmountCents(t),0);
+  $("heroValue").textContent = "≈ " + fmtMoney(bizCents) + " at your $" + (+S.settings.rate).toFixed(3).replace(/0+$/,"").replace(/\.$/,".0") + "/mi business rate";
+  const unc = S.trips.filter(t=>!t.category);
+  $("heroPills").innerHTML =
+    '<span class="pill info">'+ mList.length +' trips this month</span> ' +
+    (unc.length ? '<span class="pill warn">'+unc.length+' to classify</span>' : '<span class="pill ok">All classified</span>');
+  /* unclassified quick-classify box */
+  if(unc.length){
+    $("unclassBox").innerHTML = '<div class="card"><h3>Classify your drives</h3><p class="small muted">GPS trips land here unclassified. One tap each:</p>' +
+      unc.slice(0,5).map(t=>
+        '<div class="rowflex" style="padding:8px 0; border-bottom:1px dashed var(--outline)">' +
+        '<div style="flex:1; min-width:0"><b>'+fmtMi(t.miles)+' mi</b> <span class="muted small">'+esc(dayLabel(t.start))+' · '+esc(timeLabel(t.start))+'</span></div>' +
+        '<button class="chip" data-classify="'+t.id+'" data-cat="business">Business</button>' +
+        '<button class="chip" data-classify="'+t.id+'" data-cat="personal">Personal</button></div>'
+      ).join("") +
+      (unc.length>5 ? '<p class="caption">+ '+(unc.length-5)+' more below — use the “To classify” filter.</p>' : '') +
+      '</div>';
+    $("unclassBox").querySelectorAll("[data-classify]").forEach(b=> b.addEventListener("click", ()=>{
+      const t = S.trips.find(x=>x.id===b.dataset.classify); if(t){ t.category = b.dataset.cat; save(); render(); toast("Classified as "+(catById(b.dataset.cat)||{}).name); }
+    }));
+  } else $("unclassBox").innerHTML = "";
+  /* list */
+  let list = S.trips.slice().sort((a,b)=> b.start - a.start);
+  if(tripFilter==="business") list = list.filter(t=>t.category==="business");
+  else if(tripFilter==="personal") list = list.filter(t=>t.category==="personal");
+  else if(tripFilter==="unclassified") list = list.filter(t=>!t.category);
+  if(!list.length){
+    $("tripList").innerHTML = '<div class="card"><p class="small muted" style="margin:0">' +
+      (S.trips.length ? "No trips match this filter." : "No trips yet. Arm tracking on the Track tab before a drive, or add a trip by hand — manual trips are unlimited and free.") + '</p></div>';
+    return;
+  }
+  let html = "", lastDay = "";
+  for(const t of list){
+    const dl = dayLabel(t.start);
+    if(dl !== lastDay){ html += '<div class="dayhead">'+esc(dl)+'</div>'; lastDay = dl; }
+    const vname = vehNameOf(t);
+    html += '<div class="trip" data-trip="'+t.id+'">' +
+      '<div class="mi">'+fmtMi(t.miles)+'<span class="caption"> mi</span></div>' +
+      '<div class="meta"><div class="rowflex" style="gap:8px">'+ catChipLabel(t) +
+      (t.source==="gps" ? '<span class="tag">GPS</span>' : '<span class="tag">Manual</span>') +
+      '<span class="caption">'+esc(timeLabel(t.start))+' – '+esc(timeLabel(t.end))+'</span></div>' +
+      '<div class="small muted" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis">'+
+      esc(t.purpose || vname) + (t.purpose && vname ? ' · '+esc(vname) : '') +'</div></div>' +
+      '<div style="text-align:right"><b>'+ (t.category ? fmtMoney(tripAmountCents(t)) : "—") +'</b></div></div>';
+  }
+  $("tripList").innerHTML = html;
+  $("tripList").querySelectorAll("[data-trip]").forEach(el=> el.addEventListener("click", ()=> openTripSheet(el.dataset.trip)));
+}
+
+/* ---------- trip sheet (add / edit) ---------- */
+let editTripId = null;
+function fillTripCats(selected){
+  $("tCats").innerHTML =
+    '<button class="chip'+(!selected?" on":"")+'" data-cat="">Unclassified</button>' +
+    S.categories.map(c=> '<button class="chip'+(selected===c.id?" on":"")+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>').join("");
+  $("tCats").querySelectorAll("[data-cat]").forEach(b=> b.addEventListener("click", ()=>{
+    $("tCats").querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("on", x===b));
+  }));
+}
+function selectedTripCat(){ const b = $("tCats").querySelector(".chip.on"); return b ? (b.dataset.cat || null) : null; }
+function fillVehicleSelect(sel){
+  $("tVehicle").innerHTML = S.vehicles.map(v=> '<option value="'+v.id+'"'+(v.id===sel?" selected":"")+'>'+esc(v.name)+'</option>').join("");
+}
+function openTripSheet(id){
+  const t = id ? S.trips.find(x=>x.id===id) : null;
+  editTripId = id || null;
+  $("tripSheetTitle").textContent = t ? "Edit trip" : "Add trip";
+  $("tripGpsNote").textContent = t && t.source==="gps" ? "Recorded by GPS while tracking was armed. Miles are editable — your odometer wins." : "";
+  const base = t ? t.start : Date.now();
+  $("tDate").value = dstr(base);
+  $("tStart").value = tstr(t ? t.start : Date.now()-30*60000);
+  $("tEnd").value = tstr(t ? t.end : Date.now());
+  $("tMiles").value = t ? t.miles : "";
+  $("tOdoStart").value = t && t.odoStart!=null ? t.odoStart : "";
+  $("tOdoEnd").value = t && t.odoEnd!=null ? t.odoEnd : "";
+  $("tPurpose").value = t ? (t.purpose||"") : "";
+  fillTripCats(t ? t.category : "business");
+  fillVehicleSelect(t ? t.vehicleId : S.activeVehicleId);
+  $("tripDeleteWrap").style.display = t ? "block" : "none";
+  openSheet("sheet-trip");
+}
+function odoSync(){
+  const a = parseFloat($("tOdoStart").value), b = parseFloat($("tOdoEnd").value);
+  if(!isNaN(a) && !isNaN(b) && b >= a) $("tMiles").value = (Math.round((b-a)*10)/10);
+}
+$("tOdoStart").addEventListener("change", odoSync);
+$("tOdoEnd").addEventListener("change", odoSync);
+$("btnAddTrip").addEventListener("click", ()=> openTripSheet(null));
+$("btnAddTrip2").addEventListener("click", ()=> openTripSheet(null));
+$("btnTripSave").addEventListener("click", ()=>{
+  const miles = parseFloat($("tMiles").value);
+  if(isNaN(miles) || miles < 0){ toast("Enter the trip’s miles first"); return; }
+  if(miles > 5000){ toast("That’s over 5,000 miles for one trip — check the number"); return; }
+  const start = parseDT($("tDate").value, $("tStart").value);
+  let end = parseDT($("tDate").value, $("tEnd").value);
+  if(end < start) end = start + 30*60000;
+  const os = parseFloat($("tOdoStart").value), oe = parseFloat($("tOdoEnd").value);
+  const rec = {
+    start, end, miles: Math.round(miles*10)/10,
+    category: selectedTripCat(),
+    purpose: $("tPurpose").value.trim(),
+    vehicleId: $("tVehicle").value || S.activeVehicleId,
+    vehicleName: (vehicleById($("tVehicle").value || S.activeVehicleId)||{}).name || "",
+    odoStart: isNaN(os)? null : os, odoEnd: isNaN(oe)? null : oe
+  };
+  if(editTripId){
+    const t = S.trips.find(x=>x.id===editTripId);
+    if(t) Object.assign(t, rec);
+    toast("Trip saved");
+  } else {
+    S.trips.push(Object.assign({id: uid("t"), source:"manual", nativeId:null}, rec));
+    toast("Trip added");
+  }
+  save(); closeSheet("sheet-trip"); render();
+});
+$("btnTripDelete").addEventListener("click", ()=>{
+  if(!editTripId) return;
+  askConfirm("Delete this trip?", "The trip is removed from your log, totals and exports. This can’t be undone.", "Delete trip", ()=>{
+    S.trips = S.trips.filter(x=>x.id!==editTripId);
+    save(); closeSheet("sheet-trip"); render(); toast("Trip deleted");
+  });
+});
+</script>
+<script>
+"use strict";
+/* ---------- TRACK view ---------- */
+let trackState = { armed:false, inTrip:false, tripMiles:0, speedMph:null, fixes:0, discarded:0, hasPerm:false, notifPerm:true };
+function pollTrack(){
+  if(!window.TrackBridge){ trackState.hasPerm = false; renderTrack(); return; }
+  try{
+    const st = JSON.parse(TrackBridge.getState() || "{}");
+    trackState = Object.assign(trackState, st);
+    trackState.hasPerm = !!TrackBridge.hasLocationPermission();
+    trackState.notifPerm = TrackBridge.notificationsGranted ? !!TrackBridge.notificationsGranted() : true;
+  }catch(e){}
+  renderTrack();
+}
+function renderTrack(){
+  const b = $("armBtn");
+  b.classList.toggle("armed", !!trackState.armed);
+  $("armLabel").textContent = trackState.armed ? "DISARM" : "ARM";
+  $("armSub").textContent = trackState.armed ? (trackState.inTrip ? "trip in progress…" : "watching for movement") : "tap before you drive";
+  $("trkStatus").innerHTML = trackState.armed ? '<span class="dotlive"></span>Armed' : "Not armed";
+  $("trkTrip").textContent = trackState.inTrip ? fmtMi(trackState.tripMiles||0) + " mi so far" : (trackState.armed ? "Waiting for movement" : "—");
+  $("trkSpeed").textContent = trackState.speedMph != null && trackState.armed ? (+trackState.speedMph).toFixed(0) + " mph" : "—";
+  $("trkFixes").textContent = trackState.fixes || 0;
+  $("trkDiscarded").textContent = trackState.discarded || 0;
+  /* permission box */
+  let ph = "";
+  if(!window.TrackBridge){
+    ph = '<div class="warnbox">Tracking needs the app shell — in this preview, add trips manually instead.</div>';
+  } else if(!trackState.hasPerm){
+    ph = '<div class="warnbox"><b>Location permission is off.</b><br><span class="small">Armed tracking needs “while in use” location. Manual trips always work. Mileage Once never asks for “always” (background) location, and your location never leaves this phone.</span><br><br><button class="btn primary" id="btnGrantLoc">Grant location access</button></div>';
+  } else if(!trackState.notifPerm){
+    ph = '<div class="warnbox"><b>Notifications are off.</b><br><span class="small">Tracking still works, but Android shows its armed status in a persistent notification — with notifications off you lose that visible proof it’s running, and some phones get aggressive about stopping it.</span><br><br><button class="btn" id="btnGrantNotif">Allow notifications</button></div>';
+  }
+  $("permBox").innerHTML = ph;
+  const gl = $("btnGrantLoc"); if(gl) gl.addEventListener("click", ()=>{ try{ TrackBridge.requestLocationPermission(); }catch(e){} setTimeout(pollTrack, 600); });
+  const gn = $("btnGrantNotif"); if(gn) gn.addEventListener("click", ()=>{ try{ TrackBridge.requestNotificationPermission(); }catch(e){} setTimeout(pollTrack, 600); });
+}
+$("armBtn").addEventListener("click", ()=>{
+  if(!window.TrackBridge){ toast("Tracking isn’t available in this preview"); return; }
+  try{
+    if(trackState.armed){
+      const r = TrackBridge.stopTracking();
+      toast(r === "ok" ? "Tracking off" : "Tracking off");
+    } else {
+      if(!TrackBridge.hasLocationPermission()){ TrackBridge.requestLocationPermission(); toast("Grant location, then tap ARM again"); setTimeout(pollTrack, 600); return; }
+      const r = TrackBridge.startTracking();
+      if(r !== "ok"){ toast("Couldn’t start tracking: " + r); }
+      else toast("Armed — drives will be logged");
+    }
+  }catch(e){ toast("Tracking error: " + e); }
+  setTimeout(pollTrack, 400);
+  setTimeout(()=>{ if(importNativeTrips()) render(); }, 1200);
+});
+setInterval(()=>{ if(curView==="track") pollTrack(); }, 2000);
+setInterval(()=>{ if(importNativeTrips() && curView==="trips") render(); }, 8000);
+
+/* ---------- STATS view ---------- */
+function renderStats(){
+  const [ms, me] = monthRange(0), [ys, ye] = yearRange();
+  const mList = tripsIn(ms, me), yList = tripsIn(ys, ye);
+  $("stMonthBiz").textContent = fmtMi(sumBizMiles(mList));
+  $("stMonthVal").textContent = fmtMoney(mList.filter(t=>t.category==="business").reduce((a,t)=>a+tripAmountCents(t),0));
+  $("stYearBiz").textContent = fmtMi(sumBizMiles(yList));
+  $("stYearVal").textContent = fmtMoney(yList.filter(t=>t.category==="business").reduce((a,t)=>a+tripAmountCents(t),0));
+  const box = $("statsPro");
+  if(!isPro()){
+    box.innerHTML = '<div class="card"><h3>Full stats are Pro</h3>' +
+      '<p class="small muted">Totals by category and vehicle, the last six months side by side, all-time numbers, and plan vs actual — this month’s planned commute miles against the business miles you logged.</p>' +
+      '<button class="btn primary block" id="btnStatsPro">See Pro — one-time unlock</button></div>';
+    $("btnStatsPro").addEventListener("click", ()=>{ goto("more"); setTimeout(()=>{ const el=$("proCard"); if(el) el.scrollIntoView({behavior:"smooth"}); }, 80); });
+    return;
+  }
+  const byCat = S.categories.map(c=>{
+    const l = yList.filter(t=>t.category===c.id);
+    return { name:c.name, miles: sumMiles(l), cents: l.reduce((a,t)=>a+tripAmountCents(t),0), n: l.length };
+  }).filter(r=>r.n>0);
+  const unc = yList.filter(t=>!t.category);
+  if(unc.length) byCat.push({name:"Unclassified", miles: sumMiles(unc), cents: 0, n: unc.length});
+  const byVeh = S.vehicles.map(v=>{
+    const l = yList.filter(t=>t.vehicleId===v.id);
+    return { name:v.name, miles: sumMiles(l), cents: l.reduce((a,t)=>a+tripAmountCents(t),0), n: l.length };
+  }).filter(r=>r.n>0);
+  const maxM = Math.max(1, ...byCat.map(r=>r.miles));
+  let months = "";
+  for(let off=-5; off<=0; off++){
+    const [a,b] = monthRange(off); const l = tripsIn(a,b);
+    const bm = sumBizMiles(l); const pct = Math.min(100, Math.round(bm / Math.max(1, Math.max(...[-5,-4,-3,-2,-1,0].map(o=>{ const [x,y]=monthRange(o); return sumBizMiles(tripsIn(x,y)); }))) * 100));
+    months += '<div class="kv"><span class="muted">'+ new Date(a).toLocaleDateString(undefined,{month:"short"}) +'</span><b>'+fmtMi(bm)+' mi</b></div>' +
+      '<div class="bar"><i style="width:'+pct+'%"></i></div>';
+  }
+  box.innerHTML =
+    '<div class="card"><h3>By category · this year</h3>' +
+    (byCat.length ? byCat.map(r=> '<div class="kv"><span class="muted">'+esc(r.name)+' ('+r.n+')</span><b>'+fmtMi(r.miles)+' mi · '+fmtMoney(r.cents)+'</b></div>').join("") : '<p class="small muted">No trips yet this year.</p>') + '</div>' +
+    '<div class="card"><h3>By vehicle · this year</h3>' +
+    (byVeh.length ? byVeh.map(r=> '<div class="kv"><span class="muted">'+esc(r.name)+' ('+r.n+')</span><b>'+fmtMi(r.miles)+' mi</b></div>').join("") : '<p class="small muted">No trips yet this year.</p>') + '</div>' +
+    '<div class="card"><h3>Business miles · last 6 months</h3>' + months + '</div>' +
+    '<div class="card"><h3>All time</h3>' +
+    '<div class="kv"><span class="muted">Trips</span><b>'+S.trips.length+'</b></div>' +
+    '<div class="kv"><span class="muted">Total miles</span><b>'+fmtMi(sumMiles(S.trips))+' mi</b></div>' +
+    '<div class="kv"><span class="muted">Estimated deductible value</span><b>'+fmtMoney(sumValueCents(S.trips))+'</b></div></div>' +
+    planActualHtml();
+  const ps = $("btnPlanSetup");
+  if(ps) ps.addEventListener("click", ()=>{ goto("more"); setTimeout(()=>renderPlanner(), 60); });
+}
+
+/* ---------- EXPORT view ---------- */
+let expMode = "month";
+$("expPeriod").querySelectorAll("button").forEach(b=> b.addEventListener("click", ()=>{
+  expMode = b.dataset.p;
+  $("expPeriod").querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
+  $("expCustom").style.display = expMode==="custom" ? "block" : "none";
+  renderExport();
+}));
+$("expFrom").addEventListener("change", renderExport);
+$("expTo").addEventListener("change", renderExport);
+function exportRange(){
+  if(expMode==="month") return monthRange(0);
+  if(expMode==="lastmonth") return monthRange(-1);
+  if(expMode==="year") return yearRange();
+  if(expMode==="all") return [0, Date.now()+86400000];
+  const f = $("expFrom").value ? Date.parse($("expFrom").value+"T00:00") : 0;
+  const t = $("expTo").value ? Date.parse($("expTo").value+"T00:00")+86400000 : Date.now()+86400000;
+  return [isNaN(f)?0:f, isNaN(t)?Date.now():t];
+}
+function exportTrips(){
+  const [a,b] = exportRange();
+  return tripsIn(a,b).slice().sort((x,y)=> x.start-y.start);
+}
+function renderExport(){
+  const l = exportTrips();
+  $("expCount").textContent = l.length;
+  $("expMiles").textContent = fmtMi(sumMiles(l));
+  const ded = l.filter(t=>isDeductible(t.category));
+  $("expDedMiles").textContent = fmtMi(sumMiles(ded));
+  $("expValue").textContent = fmtMoney(sumValueCents(l));
+  const pdf = $("btnPdf");
+  pdf.textContent = isPro() ? "Export PDF tax report" : "Export PDF tax report — Pro";
+}
+function csvCell(v){ v = String(v==null?"":v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+$("btnCsv").addEventListener("click", ()=>{
+  const l = exportTrips();
+  if(!l.length){ toast("No trips in this period"); return; }
+  const rows = [["Date","Start","End","Category","Vehicle","Miles","Rate ($/mi)","Amount ($)","Purpose","Source"]];
+  for(const t of l){
+    const c = catById(t.category);
+    rows.push([ dstr(t.start), tstr(t.start), tstr(t.end), c?c.name:(t.category||"Unclassified"), vehNameOf(t),
+      (Math.round(t.miles*10)/10).toFixed(1), rateFor(t.category).toFixed(3),
+      (tripAmountCents(t)/100).toFixed(2), t.purpose||"", t.source==="gps"?"GPS":"Manual" ]);
+  }
+  const csv = rows.map(r=> r.map(csvCell).join(",")).join("\r\n");
+  const range0 = exportRange()[0];
+  const name = "mileage-" + dstr(range0 > 0 ? range0 : l[0].start) + "-to-" + dstr(Math.min(exportRange()[1]-1, Date.now())) + ".csv";
+  if(window.AndroidBridge && AndroidBridge.saveTextFile) AndroidBridge.saveTextFile(name, csv);
+  else toast("CSV export needs the app");
+});
+$("btnPdf").addEventListener("click", ()=>{
+  if(!isPro()){ goto("more"); setTimeout(()=>{ const el=$("proCard"); if(el) el.scrollIntoView({behavior:"smooth"}); }, 80); toast("The PDF report is part of Pro — one payment, no subscription"); return; }
+  const l = exportTrips();
+  if(!l.length){ toast("No trips in this period"); return; }
+  const [a,b] = exportRange();
+  const byCat = {};
+  for(const t of l){ const k = t.category || "unclassified"; (byCat[k] = byCat[k] || []).push(t); }
+  const summary = Object.keys(byCat).map(k=>{
+    const g = byCat[k]; const c = catById(k);
+    return { name: c?c.name:"Unclassified", miles: (Math.round(sumMiles(g)*10)/10).toFixed(1),
+      rate: rateFor(k).toFixed(3), amount: fmtMoney(g.reduce((x,t)=>x+tripAmountCents(t),0)) };
+  });
+  const fromEff = a > 0 ? a : l[0].start;
+  const payload = {
+    title: "Mileage Report — Mileage Once",
+    period: "Period: " + new Date(fromEff).toLocaleDateString() + " to " + new Date(Math.min(b-1, Date.now())).toLocaleDateString() + (expMode==="all" ? " (all trips)" : ""),
+    generated: "Generated " + new Date().toLocaleString() + " on-device by Mileage Once",
+    summary, totalMiles: (Math.round(sumMiles(l)*10)/10).toFixed(1),
+    totalAmount: fmtMoney(sumValueCents(l)),
+    trips: l.map(t=>{ const c = catById(t.category); const vn = vehNameOf(t);
+      return { date: dstr(t.start), category: c?c.name:"Unclassified", miles: (Math.round(t.miles*10)/10).toFixed(1),
+        amount: fmtMoney(tripAmountCents(t)), purpose: (t.purpose||"") + (vn ? " · "+vn : "") }; }),
+    footer: "Rates are reference values set in the app (IRS standard mileage rates are published at irs.gov — verify the current rate). This report is a record-keeping aid, not tax advice."
+  };
+  const name = "mileage-report-" + dstr(fromEff) + "-to-" + dstr(Math.min(b-1, Date.now())) + ".pdf";
+  if(window.AndroidBridge && AndroidBridge.savePdfReport) AndroidBridge.savePdfReport(name, JSON.stringify(payload));
+  else toast("PDF export needs the app");
+});
+
+/* ---------- MORE view ---------- */
+function renderMore(){
+  subView = null;
+  const v = vehicleById(S.activeVehicleId);
+  $("hdrVehicle").textContent = v ? v.name : "My vehicle";
+  $("hdrPro").textContent = isPro() ? "PRO ✓" : "PRO · $0.99";
+  $("hdrPro").classList.toggle("owned", isPro());
+  let html = "";
+  html += '<button class="listitem" id="mHome"><div style="flex:1"><div class="nm">Home — about &amp; how to use</div><div class="caption">What Mileage Once does, what’s free vs Pro, and the step-by-step guide</div></div><span class="muted">›</span></button>';
+  html += '<button class="listitem" id="mFav"><div style="flex:1"><div class="nm">Favorite places &amp; routes</div><div class="caption">'+ S.favorites.length +' place'+(S.favorites.length===1?"":"s")+' · '+ S.favRoutes.length +' route'+(S.favRoutes.length===1?"":"s")+' — one-tap logging for your usual drives</div></div><span class="muted">›</span></button>';
+  html += '<button class="listitem" id="mPlan"><div style="flex:1"><div class="nm">Work week planner</div><div class="caption">'+ plannerSummary() +'</div></div><span class="muted">›</span></button>';
+  html += '<button class="listitem" id="mVehicles"><div style="flex:1"><div class="nm">Vehicles</div><div class="caption">'+ S.vehicles.length +' vehicle'+(S.vehicles.length>1?"s":"")+' · active: '+esc(v?v.name:"—")+'</div></div><span class="muted">›</span></button>';
+  html += '<button class="listitem" id="mCats"><div style="flex:1"><div class="nm">Categories &amp; rates</div><div class="caption">Business rate $'+ (+S.settings.rate).toFixed(2) +'/mi · ' + S.categories.length + ' categories</div></div><span class="muted">›</span></button>';
+  html += '<button class="listitem" id="mTheme"><div style="flex:1"><div class="nm">Appearance</div><div class="caption">'+ (S.settings.theme==="light"?"Light":"Dark") +' theme</div></div><span class="muted">›</span></button>';
+  html += '<button class="listitem" id="mData"><div style="flex:1"><div class="nm">Your data</div><div class="caption">Backup, restore, erase — everything stays on this phone</div></div><span class="muted">›</span></button>';
+  html += '<div class="card" id="proCard">' + proCardHtml() + '</div>';
+  html += '<div id="moreSub"></div>';
+  $("moreList").innerHTML = html;
+  $("mHome").addEventListener("click", ()=> goto("home"));
+  $("mVehicles").addEventListener("click", renderVehicles);
+  $("mCats").addEventListener("click", renderCats);
+  $("mTheme").addEventListener("click", ()=>{
+    S.settings.theme = S.settings.theme==="light" ? "dark" : "light"; save(); applyTheme(); renderMore(); toast(S.settings.theme==="light"?"Light theme":"Dark theme");
+  });
+  $("mData").addEventListener("click", renderData);
+  $("mFav").addEventListener("click", renderFavorites);
+  $("mPlan").addEventListener("click", renderPlanner);
+  wireProCard();
+}
+function proCardHtml(){
+  if(isPro()) return '<h3>Pro — active ✓</h3><p class="small muted">Everything is unlocked, forever: PDF tax reports, multiple vehicles, custom categories &amp; rates, and full stats. One payment — thank you.</p><button class="btn block" id="btnRestore">Restore purchase</button><p class="caption" id="proNote"></p>';
+  const st = window.__billing;
+  let price = "$0.99";
+  if(st && st.price) price = st.price;
+  let note = "One-time payment via the App Store. No subscription, no renewal, ever.";
+  if(!window.BillingBridge) note = "Purchases run through the App Store in the App Store version of the app.";
+  else if(st && st.status==="unavailable") note = "App Store billing isn’t available on this device right now — the free features all keep working.";
+  return '<h3>Pro — one payment, yours forever</h3>' +
+    '<p class="small muted">Unlocks the PDF tax report, multiple vehicles, custom categories &amp; rates, unlimited favorite routes and full stats. The free app already includes unlimited manual trips, armed GPS tracking, classification and CSV export — Pro is the paperwork, not the logbook.</p>' +
+    '<button class="btn primary block" id="btnBuy">Unlock Pro — ' + esc(price) + '</button>' +
+    '<div style="height:8px"></div><button class="btn block" id="btnRestore">Restore purchase</button>' +
+    '<p class="caption" id="proNote">' + esc(note) + '</p>';
+}
+function wireProCard(){
+  const buy = $("btnBuy");
+  if(buy) buy.addEventListener("click", ()=>{
+    if(window.BillingBridge && window.__billing && window.__billing.status==="ready") BillingBridge.buy();
+    else if(window.BillingBridge){ BillingBridge.refresh(); toast("App Store billing isn’t available on this device yet"); }
+    else toast("Purchases run through the App Store in the store version");
+  });
+  const rs = $("btnRestore");
+  if(rs) rs.addEventListener("click", ()=>{
+    if(window.BillingBridge){ BillingBridge.restore(); toast("Checking your purchases…"); }
+  });
+}
+$("hdrPro").addEventListener("click", ()=>{ if(!isPro()){ goto("more"); setTimeout(()=>{ const el=$("proCard"); if(el) el.scrollIntoView({behavior:"smooth"}); }, 80); } });
+
+/* vehicles sub-view */
+let editVehicleId = null;
+function renderVehicles(){
+  let html = subBackHtml() + '<div class="card"><h3>Vehicles</h3><p class="small muted">Trips are stamped with the active vehicle. Free includes one vehicle; Pro adds as many as you run.</p>';
+  for(const v of S.vehicles){
+    const n = S.trips.filter(t=>t.vehicleId===v.id).length;
+    html += '<div class="rowflex" style="padding:8px 0; border-bottom:1px dashed var(--outline)">' +
+      '<div style="flex:1; min-width:0"><b>'+esc(v.name)+'</b> <span class="caption">'+n+' trips</span>' +
+      (v.id===S.activeVehicleId ? ' <span class="pill info">Active</span>' : '') + '</div>' +
+      (v.id!==S.activeVehicleId ? '<button class="chip" data-actveh="'+v.id+'">Make active</button>' : '') +
+      '<button class="chip" data-editveh="'+v.id+'">Edit</button></div>';
+  }
+  html += '<div style="height:10px"></div><button class="btn primary block" id="btnAddVeh">+ Add vehicle' + (isPro()?"":" (Pro)") + '</button></div>';
+  $("moreSub").innerHTML = html;
+  subView = "vehicles"; wireSubBack();
+  $("moreSub").scrollIntoView({behavior:"smooth"});
+  $("moreSub").querySelectorAll("[data-actveh]").forEach(b=> b.addEventListener("click", ()=>{ S.activeVehicleId = b.dataset.actveh; save(); render(); toast("Active vehicle changed"); }));
+  $("moreSub").querySelectorAll("[data-editveh]").forEach(b=> b.addEventListener("click", ()=> openVehicleSheet(b.dataset.editveh)));
+  $("btnAddVeh").addEventListener("click", ()=>{
+    if(!isPro() && S.vehicles.length >= 1){ toast("Multiple vehicles are Pro — one payment, no subscription"); const el=$("proCard"); if(el) el.scrollIntoView({behavior:"smooth"}); return; }
+    openVehicleSheet(null);
+  });
+}
+function openVehicleSheet(id){
+  editVehicleId = id;
+  const v = id ? vehicleById(id) : null;
+  $("vehSheetTitle").textContent = v ? "Edit vehicle" : "Add vehicle";
+  $("vName").value = v ? v.name : "";
+  $("vehDeleteWrap").style.display = v && S.vehicles.length>1 ? "block" : "none";
+  openSheet("sheet-vehicle");
+}
+$("btnVehSave").addEventListener("click", ()=>{
+  const name = $("vName").value.trim();
+  if(!name){ toast("Give the vehicle a name"); return; }
+  if(editVehicleId){ const v = vehicleById(editVehicleId); if(v) v.name = name; }
+  else { const nv = {id: uid("v"), name}; S.vehicles.push(nv); S.activeVehicleId = nv.id; }
+  save(); closeSheet("sheet-vehicle"); render(); toast("Vehicle saved");
+});
+$("btnVehDelete").addEventListener("click", ()=>{
+  if(!editVehicleId) return;
+  askConfirm("Delete this vehicle?", "Its trips stay in your log with the name they were logged under.", "Delete vehicle", ()=>{
+    S.vehicles = S.vehicles.filter(v=>v.id!==editVehicleId);
+    if(S.activeVehicleId===editVehicleId) S.activeVehicleId = S.vehicles[0].id;
+    save(); closeSheet("sheet-vehicle"); render(); toast("Vehicle deleted");
+  });
+});
+
+/* categories sub-view */
+let editCatId = null;
+function renderCats(){
+  let html = subBackHtml() + '<div class="card"><h3>Categories &amp; rates</h3>' +
+    '<p class="small muted">Rates value your miles in stats and exports. The business rate below is the IRS standard mileage rate for Jul–Dec 2026 ($0.76/mi, IRS Announcement 2026-11) — reference only; verify the current rate at irs.gov. Rates are never tax advice.</p>' +
+    '<label class="flabel">Business mileage rate ($ / mile)</label>' +
+    '<div class="rowflex"><input type="number" id="rateGlobal" inputmode="decimal" min="0" step="0.001" value="'+ S.settings.rate +'"><button class="btn primary" id="btnRateSave">Save</button></div>' +
+    '<p class="caption">Jan–Jun 2026 the IRS business rate was $0.725/mi — if you log miles from then, set the rate that matches the period before exporting.</p>';
+  for(const c of S.categories){
+    const custom = S.catRates[c.id] != null;
+    const r = rateFor(c.id);
+    html += '<div class="rowflex" style="padding:8px 0; border-bottom:1px dashed var(--outline)">' +
+      '<div style="flex:1; min-width:0"><b>'+esc(c.name)+'</b> <span class="caption">'+ (c.builtin?"built-in":"custom") +'</span></div>' +
+      '<span class="small">$'+ r.toFixed(3) +'/mi'+ (custom?' · custom':'') +'</span>' +
+      '<button class="chip" data-editcat="'+c.id+'">Edit</button></div>';
+  }
+  html += '<div style="height:10px"></div><button class="btn primary block" id="btnAddCat">+ Add category' + (isPro()?"":" (Pro)") + '</button>' +
+    '<p class="caption" style="margin-top:8px">Editing a built-in category’s rate, custom rates and custom categories are Pro. The global business rate above is free for everyone — it is your number, not ours.</p></div>';
+  $("moreSub").innerHTML = html;
+  subView = "cats"; wireSubBack();
+  $("moreSub").scrollIntoView({behavior:"smooth"});
+  $("btnRateSave").addEventListener("click", ()=>{
+    const v = parseFloat($("rateGlobal").value);
+    if(isNaN(v) || v < 0){ toast("Enter a rate like 0.76"); return; }
+    S.settings.rate = Math.round(v*1000)/1000; delete S.catRates["business"]; save(); render(); toast("Business rate saved");
+  });
+  $("moreSub").querySelectorAll("[data-editcat]").forEach(b=> b.addEventListener("click", ()=> openCategorySheet(b.dataset.editcat)));
+  $("btnAddCat").addEventListener("click", ()=>{
+    if(!isPro()){ toast("Custom categories are Pro — one payment, no subscription"); const el=$("proCard"); if(el) el.scrollIntoView({behavior:"smooth"}); return; }
+    openCategorySheet(null);
+  });
+}
+function openCategorySheet(id){
+  editCatId = id;
+  const c = id ? catById(id) : null;
+  $("catSheetTitle").textContent = c ? "Edit category" : "Add category";
+  $("cName").value = c ? c.name : "";
+  $("cName").disabled = !!(c && c.builtin);
+  $("cRate").value = c ? rateFor(c.id) : "";
+  $("catDeleteWrap").style.display = c && !c.builtin ? "block" : "none";
+  openSheet("sheet-category");
+}
+$("btnCatSave").addEventListener("click", ()=>{
+  const rate = parseFloat($("cRate").value);
+  if(isNaN(rate) || rate < 0){ toast("Enter a rate like 0.50 — or 0 for untracked value"); return; }
+  if(editCatId){
+    const c = catById(editCatId); if(!c) return;
+    if(editCatId==="business"){
+      /* the business rate is one number, free for everyone: write the
+         global rate and clear any override so the two never diverge */
+      S.settings.rate = Math.round(rate*1000)/1000;
+      delete S.catRates["business"];
+    } else {
+      if(!isPro()){ toast("Custom rates are Pro — one payment, no subscription"); return; }
+      S.catRates[editCatId] = Math.round(rate*1000)/1000;
+    }
+    if(!c.builtin) { const nm = $("cName").value.trim(); if(nm) c.name = nm; }
+  } else {
+    const nm = $("cName").value.trim();
+    if(!nm){ toast("Give the category a name"); return; }
+    const nc = {id: uid("c"), name: nm, builtin:false};
+    S.categories.push(nc); S.catRates[nc.id] = Math.round(rate*1000)/1000;
+  }
+  save(); closeSheet("sheet-category"); render(); toast("Category saved");
+});
+$("btnCatDelete").addEventListener("click", ()=>{
+  if(!editCatId) return;
+  askConfirm("Delete this category?", "Its trips move to Unclassified — no miles are lost.", "Delete category", ()=>{
+    S.trips.forEach(t=>{ if(t.category===editCatId) t.category = null; });
+    S.categories = S.categories.filter(c=>c.id!==editCatId);
+    delete S.catRates[editCatId];
+    save(); closeSheet("sheet-category"); render(); toast("Category deleted");
+  });
+});
+
+/* data sub-view */
+function renderData(){
+  const json = JSON.stringify(S);
+  let html = subBackHtml() + '<div class="card"><h3>Your data</h3>' +
+    '<p class="small muted">Everything lives in this app’s private storage on this phone. There is no account and no server — uninstalling the app erases it, so keep a backup if the log matters.</p>' +
+    '<button class="btn block" id="btnBackup">Save a backup file (JSON)</button><div style="height:8px"></div>' +
+    '<button class="btn block" id="btnCopyBackup">Copy backup to clipboard</button><div style="height:8px"></div>' +
+    '<label class="flabel">Restore from backup (paste JSON)</label>' +
+    '<textarea id="restoreText" placeholder="Paste a Mileage Once backup here"></textarea>' +
+    '<div style="height:8px"></div><button class="btn block" id="btnRestoreData">Restore backup</button>' +
+    '<div style="height:14px"></div><button class="btn danger block" id="btnErase">Erase all data</button></div>';
+  $("moreSub").innerHTML = html;
+  subView = "data"; wireSubBack();
+  $("moreSub").scrollIntoView({behavior:"smooth"});
+  $("btnBackup").addEventListener("click", ()=>{
+    if(window.AndroidBridge && AndroidBridge.saveTextFile) AndroidBridge.saveTextFile("mileage-once-backup-" + dstr(Date.now()) + ".json", json);
+    else toast("Backup files need the app");
+  });
+  $("btnCopyBackup").addEventListener("click", ()=>{
+    const fallback = ()=>{
+      const ta = $("restoreText");
+      if(ta){ ta.value = json; ta.focus(); try{ ta.select(); }catch(e){} toast("Clipboard is blocked here — your backup is in the box below, ready to copy"); }
+      else toast("Copy failed — use “Save a backup file” instead");
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(json).then(()=>toast("Backup copied")).catch(fallback);
+    else fallback();
+  });
+  $("btnRestoreData").addEventListener("click", ()=>{
+    const txt = $("restoreText").value.trim();
+    if(!txt){ toast("Paste a backup first"); return; }
+    try{
+      const p = JSON.parse(txt);
+      if(!p || !Array.isArray(p.trips) || !Array.isArray(p.vehicles)) throw new Error("shape");
+      askConfirm("Restore this backup?", "Your current log is replaced by the backup. This can’t be undone.", "Restore", ()=>{
+        S = Object.assign(defaultState(), p);
+        S.promo = null; // iOS: promo-code entry never ships (2026-12-02 ruling)
+        normalizeState(); save(); applyTheme(); render(); pushReminder(); toast("Backup restored");
+      });
+    }catch(e){ toast("That doesn’t look like a Mileage Once backup"); }
+  });
+  $("btnErase").addEventListener("click", ()=>{
+    askConfirm("Erase all data?", "Every trip, vehicle and setting is deleted from this phone. This can’t be undone.", "Erase everything", ()=>{
+      localStorage.removeItem(LSKEY);
+      S = defaultState();
+      save(); applyTheme(); render(); pushReminder(); toast("All data erased");
+    });
+  });
+}
+
+/* ---------- favorites: places & routes (v1.1) ---------- */
+const FREE_ROUTE_CAP = 3;
+function placeById(id){ return S.favorites.find(p=>p.id===id) || null; }
+function routeById(id){ return S.favRoutes.find(r=>r.id===id) || null; }
+function placeLabel(id, text){
+  if(id){ const p = placeById(id); if(p) return p.name; }
+  return (text || "").trim() || "—";
+}
+function routeEndpoints(r){ return placeLabel(r.fromId, r.fromText) + " → " + placeLabel(r.toId, r.toText); }
+function routeTitle(r){ return (r.name || "").trim() || routeEndpoints(r); }
+function routeTotalMiles(r){ return r.roundTrip ? 2 * (+r.miles||0) : (+r.miles||0); }
+
+/* One-tap logging: creates the trip(s) for a favorite route at the given
+   time (default now). Round-trip routes log both legs. Times use a
+   ~35 mph planning pace for the leg duration — every trip stays editable
+   in the normal editor afterwards. Returns trips created. */
+function logRoute(route, whenMs){
+  if(!route) return 0;
+  const t0 = whenMs || Date.now();
+  const durMin = Math.max(5, Math.round((+route.miles||0) / 35 * 60));
+  const vId = S.activeVehicleId;
+  const vName = (vehicleById(vId)||{}).name || "";
+  const from = placeLabel(route.fromId, route.fromText), to = placeLabel(route.toId, route.toText);
+  const base = (route.name || "").trim();
+  const mk = (startMs, a, b)=>({
+    id: uid("t"), nativeId: null, start: startMs, end: startMs + durMin*60000,
+    miles: Math.round((+route.miles||0)*10)/10, category: route.category || null,
+    purpose: (base ? base + " · " : "") + a + " → " + b,
+    vehicleId: vId, vehicleName: vName, source: "manual", odoStart: null, odoEnd: null,
+    viaRoute: route.id
+  });
+  S.trips.push(mk(t0, from, to));
+  if(route.roundTrip) S.trips.push(mk(t0 + (durMin + 30)*60000, to, from));
+  save();
+  return route.roundTrip ? 2 : 1;
+}
+
+/* ---------- work week planner (v1.1) ---------- */
+function plannerIsWorkDay(dt){
+  const p = S.planner;
+  if(!p || p.mode === "none") return false;
+  if(p.mode === "fixed") return !!p.weekdays[(dt.getDay()+6)%7];
+  if(p.mode === "cycle"){
+    const start = parseDateLocal(p.cycleStart);
+    if(!start) return false;
+    const a = Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const b = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+    let off = Math.round((a-b)/86400000) % p.cycleLen;
+    if(off < 0) off += p.cycleLen;
+    return !!p.cycleWork[off];
+  }
+  return false;
+}
+function plannerSummary(){
+  const p = S.planner;
+  if(!p || p.mode === "none") return "Not set up — fixed days or a rotating shift cycle";
+  if(p.mode === "fixed"){
+    const names = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    const on = names.filter((n,i)=>p.weekdays[i]);
+    return "Fixed days · " + (on.length ? on.join(" ") : "no days marked");
+  }
+  return "Rotating cycle · " + p.cycleLen + "-day pattern from " + (p.cycleStart || "");
+}
+function commuteRoute(){ const p = S.planner; return (p && p.commuteRouteId) ? routeById(p.commuteRouteId) : null; }
+function commuteLoggedOn(dateObj, routeId){
+  return S.trips.some(t => t.viaRoute === routeId &&
+    new Date(t.start).getFullYear() === dateObj.getFullYear() &&
+    new Date(t.start).getMonth() === dateObj.getMonth() &&
+    new Date(t.start).getDate() === dateObj.getDate());
+}
+/* Push the planner pattern to the native alarm (TrackBridge). The native
+   side stores the pattern and re-arms after each firing; the app re-pushes
+   on every planner change and at startup. No pattern = reminder cleared. */
+function pushReminder(){
+  if(!window.TrackBridge) return;
+  try{
+    const p = S.planner;
+    if(!p || !p.reminder || p.mode === "none"){ if(TrackBridge.clearWorkReminder) TrackBridge.clearWorkReminder(); return; }
+    if(!TrackBridge.setWorkReminder) return;
+    const parts = (p.reminderTime || "07:00").split(":");
+    const start = parseDateLocal(p.cycleStart) || new Date();
+    TrackBridge.setWorkReminder(JSON.stringify({
+      hour: parseInt(parts[0],10) || 0, minute: parseInt(parts[1],10) || 0,
+      mode: p.mode, weekdays: p.weekdays.map(x=>!!x),
+      cycleStartEpochDay: Math.floor(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())/86400000),
+      cycleLen: p.cycleLen, cyclePattern: p.cycleWork.map(x=>!!x)
+    }));
+  }catch(e){}
+}
+
+/* ---------- HOME: week strip + quick log (v1.1) ---------- */
+function mondayOf(dt){
+  const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  d.setDate(d.getDate() - ((d.getDay()+6)%7));
+  return d;
+}
+function renderWeekStrip(){
+  const box = $("homeWeek");
+  if(!box) return;
+  const p = S.planner;
+  if(!p || p.mode === "none"){
+    box.innerHTML = '<div class="card"><h3>Your work week</h3>' +
+      '<p class="small muted">Set up the Work week planner — fixed weekdays or a rotating shift cycle — and this card shows your week, the commute miles to expect, and one-tap logging on work days. Planning only: nothing is ever logged until you tap.</p>' +
+      '<button class="btn block" id="btnWeekSetup">Set up my work week</button></div>';
+    $("btnWeekSetup").addEventListener("click", ()=>{ goto("more"); setTimeout(()=>renderPlanner(), 60); });
+    return;
+  }
+  const route = commuteRoute();
+  const per = route ? routeTotalMiles(route) : 0;
+  const mon = mondayOf(new Date());
+  const today = new Date(); const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const dayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  let cells = "", weekTotal = 0, nextNames = [], nextTotal = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(mon); d.setDate(mon.getDate()+i);
+    const work = plannerIsWorkDay(d);
+    const isToday = d.getTime() === todayMid;
+    const logged = work && route && commuteLoggedOn(d, route.id);
+    if(work) weekTotal += per;
+    const dm = logged ? '<span class="logged">logged ✓</span>' : (work ? (route ? fmtMi(per) + " mi" : "work") : "");
+    const cls = "wday" + (work ? " work" : "") + (isToday ? " today" : "");
+    const inner = '<span class="dl">'+dayNames[i]+'</span><span class="dn">'+d.getDate()+'</span><span class="dm">'+dm+'</span>';
+    cells += (work && route && !logged)
+      ? '<button class="'+cls+'" data-logday="'+d.getTime()+'" aria-label="Log commute for '+dayNames[i]+' '+d.getDate()+'">'+inner+'</button>'
+      : '<div class="'+cls+'">'+inner+'</div>';
+    const nd = new Date(mon); nd.setDate(mon.getDate()+7+i);
+    if(plannerIsWorkDay(nd)){ nextNames.push(dayNames[i]); nextTotal += per; }
+  }
+  const todayWork = plannerIsWorkDay(today);
+  const todayLogged = todayWork && route && commuteLoggedOn(today, route.id);
+  let html = '<div class="card"><div class="rowflex"><h3 style="flex:1">Your week</h3><span class="caption">from ' + mon.toLocaleDateString(undefined,{month:"short", day:"numeric"}) + '</span></div>' +
+    '<div class="weekstrip">' + cells + '</div>';
+  if(route){
+    html += '<div class="kv"><span class="muted">Expected commute this week</span><b>' + fmtMi(weekTotal) + ' mi</b></div>' +
+      '<div class="kv"><span class="muted">Estimated value</span><b>' + fmtMoney(amountCents(weekTotal, rateFor(route.category || "business"))) + '</b></div>' +
+      '<p class="caption" style="margin-top:4px">Estimates from your commute route at your rate — your logged trips are the record. Next week: ' +
+      (nextNames.length ? nextNames.join(" · ") + ' — ≈ ' + fmtMi(nextTotal) + ' mi' : 'no work days') + '.</p>';
+    if(todayWork && !todayLogged)
+      html += '<div style="height:8px"></div><button class="btn primary block" id="btnLogToday">Log today’s commute — ' + fmtMi(per) + ' mi</button>';
+    else if(todayLogged)
+      html += '<p class="small" style="margin:8px 0 0"><span class="pill ok">Today’s commute logged ✓</span></p>';
+  } else {
+    html += '<p class="small muted" style="margin:6px 0 0">Work days are marked. Pick your commute route in the planner to see expected miles and one-tap logging.</p>' +
+      '<div style="height:8px"></div><button class="btn block" id="btnWeekSetup2">Open the planner</button>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+  box.querySelectorAll("[data-logday]").forEach(b => b.addEventListener("click", ()=>{
+    const dayMs = +b.dataset.logday;
+    const when = dayMs === todayMid ? Date.now() : dayMs + 8*3600000;
+    logRoute(route, when);
+    toast("Commute logged for " + dayLabel(when) + " — tap it in Trips to adjust");
+    render();
+  }));
+  const lt = $("btnLogToday");
+  if(lt) lt.addEventListener("click", ()=>{ logRoute(route, Date.now()); toast("Commute logged — tap it in Trips to adjust"); render(); });
+  const s2 = $("btnWeekSetup2");
+  if(s2) s2.addEventListener("click", ()=>{ goto("more"); setTimeout(()=>renderPlanner(), 60); });
+}
+function renderQuickLog(){
+  const box = $("homeQuick");
+  if(!box) return;
+  if(!S.favRoutes.length){
+    box.innerHTML = '<div class="card"><h3>Quick log</h3>' +
+      '<p class="small muted">Save a favorite route — home to the station and back — and log the whole drive from here with one tap. Miles and classification are filled in; the trip stays editable.</p>' +
+      '<button class="btn block" id="btnQuickAdd">Add a favorite route</button></div>';
+    $("btnQuickAdd").addEventListener("click", ()=>{ goto("more"); setTimeout(()=>renderFavorites(), 60); });
+    return;
+  }
+  let html = '<div class="card"><h3>Quick log — favorite routes</h3>';
+  for(const r of S.favRoutes){
+    const c = r.category ? catById(r.category) : null;
+    html += '<div class="favrow"><div class="fi2"><b>' + esc(routeTitle(r)) + '</b>' +
+      '<div class="small muted">' + esc(routeEndpoints(r)) + ' · ' + fmtMi(r.miles) + ' mi one way' + (r.roundTrip ? ' · round trip ' + fmtMi(routeTotalMiles(r)) + ' mi' : '') + (c ? ' · ' + esc(c.name) : '') + '</div></div>' +
+      '<button class="btn primary" data-logroute="' + r.id + '">Log</button></div>';
+  }
+  html += '<p class="caption" style="margin-top:6px">One tap logs it now — every trip stays editable in Trips.</p></div>';
+  box.innerHTML = html;
+  box.querySelectorAll("[data-logroute]").forEach(b => b.addEventListener("click", ()=>{
+    const r = routeById(b.dataset.logroute);
+    if(r){ logRoute(r, Date.now()); toast("Logged — " + routeTitle(r)); render(); }
+  }));
+}
+
+/* ---------- MORE sub-view: favorites ---------- */
+function renderFavorites(){
+  const box = $("moreSub");
+  if(!box) return;
+  let html = subBackHtml() + '<div class="card"><h3>Favorite places</h3>' +
+    '<p class="small muted">Places are labels for your routes — a name, an optional note, and (only if you capture it) coordinates stored on this phone. No maps, no address lookup, nothing uploaded: the app has no internet permission.</p>';
+  if(!S.favorites.length) html += '<p class="small muted">No places yet.</p>';
+  for(const pl of S.favorites){
+    html += '<div class="favrow"><div class="fi2"><b>' + esc(pl.name) + '</b>' +
+      '<div class="small muted">' + (pl.note ? esc(pl.note) + ' · ' : '') + (pl.lat != null ? 'coordinates saved' : 'label only') + '</div></div>' +
+      '<button class="chip" data-editplace="' + pl.id + '">Edit</button></div>';
+  }
+  html += '<div style="height:10px"></div><button class="btn primary block" id="btnAddPlace">+ Add place</button></div>';
+  html += '<div class="card"><h3>Favorite routes</h3>' +
+    '<p class="small muted">A route is a usual drive with fixed miles and a ready-made classification. One tap logs it. ' +
+    (isPro() ? 'You have Pro — unlimited routes.' : 'Free includes ' + FREE_ROUTE_CAP + ' routes; Pro makes them unlimited.') + '</p>';
+  if(!S.favRoutes.length) html += '<p class="small muted">No routes yet.</p>';
+  for(const r of S.favRoutes){
+    const c = r.category ? catById(r.category) : null;
+    html += '<div class="favrow"><div class="fi2"><b>' + esc(routeTitle(r)) + '</b>' +
+      '<div class="small muted">' + esc(routeEndpoints(r)) + ' · ' + fmtMi(r.miles) + ' mi one way' + (r.roundTrip ? ' · round trip' : '') + (c ? ' · ' + esc(c.name) : ' · Unclassified') + '</div></div>' +
+      '<button class="btn primary" data-logroute2="' + r.id + '">Log</button>' +
+      '<button class="chip" data-editroute="' + r.id + '">Edit</button></div>';
+  }
+  html += '<div style="height:10px"></div><button class="btn primary block" id="btnAddRoute">+ Add route' + (isPro() ? '' : ' (' + S.favRoutes.length + '/' + FREE_ROUTE_CAP + ' free)') + '</button></div>';
+  box.innerHTML = html;
+  subView = "favorites"; wireSubBack();
+  box.querySelectorAll("[data-editplace]").forEach(b => b.addEventListener("click", ()=> openPlaceSheet(b.dataset.editplace)));
+  box.querySelectorAll("[data-editroute]").forEach(b => b.addEventListener("click", ()=> openRouteSheet(b.dataset.editroute)));
+  box.querySelectorAll("[data-logroute2]").forEach(b => b.addEventListener("click", ()=>{
+    const r = routeById(b.dataset.logroute2);
+    if(r){ logRoute(r, Date.now()); toast("Logged — " + routeTitle(r)); render(); }
+  }));
+  $("btnAddPlace").addEventListener("click", ()=> openPlaceSheet(null));
+  $("btnAddRoute").addEventListener("click", ()=>{
+    if(!isPro() && S.favRoutes.length >= FREE_ROUTE_CAP){
+      toast("Free includes " + FREE_ROUTE_CAP + " favorite routes — Pro makes them unlimited");
+      const el = $("proCard"); if(el) el.scrollIntoView({behavior:"smooth"});
+      return;
+    }
+    openRouteSheet(null);
+  });
+}
+
+/* place sheet */
+let editPlaceId = null, placeCoords = null, placeLocTimer = null;
+function setPlaceCoordsLabel(){
+  $("pCoords").textContent = placeCoords
+    ? "Saved: " + placeCoords.lat.toFixed(5) + ", " + placeCoords.lon.toFixed(5) + " — stored only on this phone."
+    : "Not saved — a place works fine as just a name.";
+  $("btnPlaceLocClear").style.display = placeCoords ? "inline-flex" : "none";
+}
+function openPlaceSheet(id){
+  editPlaceId = id || null;
+  const pl = id ? placeById(id) : null;
+  $("placeSheetTitle").textContent = pl ? "Edit place" : "Add place";
+  $("pName").value = pl ? pl.name : "";
+  $("pNote").value = pl ? (pl.note || "") : "";
+  placeCoords = pl && pl.lat != null ? { lat: pl.lat, lon: pl.lon } : null;
+  setPlaceCoordsLabel();
+  $("placeDeleteWrap").style.display = pl ? "block" : "none";
+  openSheet("sheet-place");
+}
+$("btnPlaceLocClear").addEventListener("click", ()=>{ placeCoords = null; setPlaceCoordsLabel(); });
+$("btnPlaceLoc").addEventListener("click", ()=>{
+  if(!window.TrackBridge || !TrackBridge.getLastLocation){ toast("Location capture needs the app"); return; }
+  if(!TrackBridge.hasLocationPermission()){ try{ TrackBridge.requestLocationPermission(); }catch(e){} toast("Grant location, then tap again"); return; }
+  $("pCoords").textContent = "Getting a fix…";
+  try{ if(TrackBridge.requestOneShot) TrackBridge.requestOneShot(); }catch(e){}
+  let tries = 0;
+  clearInterval(placeLocTimer);
+  placeLocTimer = setInterval(()=>{
+    tries++;
+    try{
+      const r = JSON.parse(TrackBridge.getLastLocation() || "{}");
+      if(r && r.lat != null){ placeCoords = { lat: r.lat, lon: r.lon }; clearInterval(placeLocTimer); setPlaceCoordsLabel(); toast("Location saved to this place"); return; }
+    }catch(e){}
+    if(tries >= 10){ clearInterval(placeLocTimer); setPlaceCoordsLabel(); toast("No GPS fix yet — the place still saves as a label"); }
+  }, 800);
+});
+$("btnPlaceSave").addEventListener("click", ()=>{
+  const name = $("pName").value.trim();
+  if(!name){ toast("Give the place a name"); return; }
+  const note = $("pNote").value.trim();
+  if(editPlaceId){
+    const pl = placeById(editPlaceId);
+    if(pl){ pl.name = name; pl.note = note; pl.lat = placeCoords ? placeCoords.lat : null; pl.lon = placeCoords ? placeCoords.lon : null; }
+  } else {
+    S.favorites.push({ id: uid("p"), name, note, lat: placeCoords ? placeCoords.lat : null, lon: placeCoords ? placeCoords.lon : null });
+  }
+  save(); closeSheet("sheet-place"); renderFavorites(); renderHome(); toast("Place saved");
+});
+$("btnPlaceDelete").addEventListener("click", ()=>{
+  if(!editPlaceId) return;
+  askConfirm("Delete this place?", "Routes that used it keep its name as their endpoint label. Trips are never touched.", "Delete place", ()=>{
+    const pl = placeById(editPlaceId);
+    if(pl){
+      for(const r of S.favRoutes){
+        if(r.fromId === pl.id){ r.fromId = null; r.fromText = pl.name; }
+        if(r.toId === pl.id){ r.toId = null; r.toText = pl.name; }
+      }
+      if(S.planner && S.planner.workPlaceId === pl.id) S.planner.workPlaceId = null;
+    }
+    S.favorites = S.favorites.filter(p=>p.id !== editPlaceId);
+    save(); closeSheet("sheet-place"); renderFavorites(); renderHome(); toast("Place deleted");
+  });
+});
+
+/* route sheet */
+let editRouteId = null, routeEditCat = "business", routeEditRound = false;
+function fillRouteCats(selected){
+  routeEditCat = selected || null;
+  $("rCats").innerHTML =
+    '<button class="chip'+(!selected?" on":"")+'" data-rcat="">Unclassified</button>' +
+    S.categories.map(c=> '<button class="chip'+(selected===c.id?" on":"")+'" data-rcat="'+c.id+'">'+esc(c.name)+'</button>').join("");
+  $("rCats").querySelectorAll("[data-rcat]").forEach(b => b.addEventListener("click", ()=>{
+    routeEditCat = b.dataset.rcat || null;
+    $("rCats").querySelectorAll("[data-rcat]").forEach(x=>x.classList.toggle("on", x===b));
+  }));
+}
+function fillPlaceSelect(selEl, selectedId){
+  selEl.innerHTML = '<option value="">Type it instead…</option>' +
+    S.favorites.map(p=> '<option value="'+p.id+'"'+(p.id===selectedId?" selected":"")+'>'+esc(p.name)+'</option>').join("");
+  selEl.value = selectedId || "";
+}
+function openRouteSheet(id){
+  editRouteId = id || null;
+  const r = id ? routeById(id) : null;
+  $("routeSheetTitle").textContent = r ? "Edit route" : "Add route";
+  $("rName").value = r ? (r.name || "") : "";
+  fillPlaceSelect($("rFromSel"), r ? r.fromId : null);
+  fillPlaceSelect($("rToSel"), r ? r.toId : null);
+  $("rFromText").value = r && !r.fromId ? (r.fromText || "") : "";
+  $("rToText").value = r && !r.toId ? (r.toText || "") : "";
+  $("rMiles").value = r ? r.miles : "";
+  routeEditRound = !!(r && r.roundTrip);
+  $("rShape").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.sh === "round") === routeEditRound));
+  fillRouteCats(r ? r.category : "business");
+  $("routeDeleteWrap").style.display = r ? "block" : "none";
+  openSheet("sheet-route");
+}
+$("rShape").querySelectorAll("button").forEach(b => b.addEventListener("click", ()=>{
+  routeEditRound = b.dataset.sh === "round";
+  $("rShape").querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
+}));
+$("btnRouteSave").addEventListener("click", ()=>{
+  const miles = parseFloat($("rMiles").value);
+  if(isNaN(miles) || miles <= 0){ toast("Enter the route’s one-way miles"); return; }
+  if(miles > 5000){ toast("That’s over 5,000 miles one way — check the number"); return; }
+  const fromId = $("rFromSel").value || null, toId = $("rToSel").value || null;
+  const fromText = fromId ? "" : $("rFromText").value.trim();
+  const toText = toId ? "" : $("rToText").value.trim();
+  if(!fromId && !fromText){ toast("Name the start point (or pick a favorite place)"); return; }
+  if(!toId && !toText){ toast("Name the end point (or pick a favorite place)"); return; }
+  if(!editRouteId && !isPro() && S.favRoutes.length >= FREE_ROUTE_CAP){
+    toast("Free includes " + FREE_ROUTE_CAP + " favorite routes — Pro makes them unlimited");
+    return;
+  }
+  const rec = { name: $("rName").value.trim(), fromId, fromText, toId, toText,
+    miles: Math.round(miles*10)/10, roundTrip: routeEditRound, category: routeEditCat };
+  if(editRouteId){ const r = routeById(editRouteId); if(r) Object.assign(r, rec); }
+  else S.favRoutes.push(Object.assign({ id: uid("r") }, rec));
+  save(); closeSheet("sheet-route"); renderFavorites(); renderHome(); toast("Route saved");
+});
+$("btnRouteDelete").addEventListener("click", ()=>{
+  if(!editRouteId) return;
+  askConfirm("Delete this route?", "Trips already logged from it stay in your log.", "Delete route", ()=>{
+    S.favRoutes = S.favRoutes.filter(r=>r.id !== editRouteId);
+    if(S.planner && S.planner.commuteRouteId === editRouteId){ S.planner.commuteRouteId = null; pushReminder(); }
+    save(); closeSheet("sheet-route"); renderFavorites(); renderHome(); toast("Route deleted");
+  });
+});
+
+/* ---------- MORE sub-view: work week planner ---------- */
+function renderPlanner(){
+  const box = $("moreSub");
+  if(!box) return;
+  const p = S.planner;
+  const dayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  let html = subBackHtml() + '<div class="card"><h3>Work week planner</h3>' +
+    '<p class="small muted">Tell Mileage Once your work pattern and your home page shows your week, the commute miles to expect, and one-tap commute logging on work days. The planner only plans — nothing is ever logged until you tap, and there is no background tracking.</p>' +
+    '<label class="flabel">Work pattern</label>' +
+    '<div class="seg" id="plMode">' +
+      '<button data-pmode="none"' + (p.mode==="none"?' class="on"':"") + '>Off</button>' +
+      '<button data-pmode="fixed"' + (p.mode==="fixed"?' class="on"':"") + '>Fixed days</button>' +
+      '<button data-pmode="cycle"' + (p.mode==="cycle"?' class="on"':"") + '>Rotating cycle</button>' +
+    '</div>';
+  if(p.mode === "fixed"){
+    html += '<label class="flabel">Work days</label><div class="chips" id="plDays">' +
+      dayNames.map((n,i)=> '<button class="chip'+(p.weekdays[i]?" on":"")+'" data-pwd="'+i+'">'+n+'</button>').join("") + '</div>';
+  }
+  if(p.mode === "cycle"){
+    html += '<label class="flabel">Cycle starts on</label><input type="date" id="plStart" value="' + esc(p.cycleStart || "") + '">' +
+      '<label class="flabel">Cycle length (days)</label><div class="seg" id="plLen">' +
+      [2,3,4,5,6,7].map(n=> '<button data-plen="'+n+'"'+(p.cycleLen===n?' class="on"':"")+'>'+n+'</button>').join("") + '</div>' +
+      '<label class="flabel">Work days inside the cycle</label><div class="chips" id="plPat">' +
+      p.cycleWork.map((w,i)=> '<button class="chip'+(w?" on":"")+'" data-pcd="'+i+'">Day '+(i+1)+(w?" · work":"")+'</button>').join("") + '</div>' +
+      '<p class="caption">Pattern: ' + p.cycleWork.map(w=> w ? "W" : "–").join(" ") + ' — e.g. a 24-on / 48-off rotation is a 3-day cycle with Day 1 marked work.</p>';
+  }
+  if(p.mode !== "none"){
+    html += '<label class="flabel">Work location (a favorite place)</label>' +
+      '<select id="plPlace"><option value="">Not chosen</option>' +
+      S.favorites.map(pl=> '<option value="'+pl.id+'"'+(p.workPlaceId===pl.id?" selected":"")+'>'+esc(pl.name)+'</option>').join("") + '</select>' +
+      (S.favorites.length ? "" : '<p class="caption">No favorite places yet — add one under Favorite places &amp; routes.</p>') +
+      '<label class="flabel">Commute route (a favorite route)</label>' +
+      '<select id="plRoute"><option value="">Not chosen</option>' +
+      S.favRoutes.map(r=> '<option value="'+r.id+'"'+(p.commuteRouteId===r.id?" selected":"")+'>'+esc(routeTitle(r))+' — '+fmtMi(routeTotalMiles(r))+' mi total</option>').join("") + '</select>' +
+      (S.favRoutes.length ? "" : '<p class="caption">No favorite routes yet — the week strip needs your commute route for expected miles and one-tap logging.</p>') +
+      '<div class="switchrow"><div class="tx"><b>Work-day reminder</b><div class="small muted">A gentle notification on work-day mornings at the time below. Set by a device alarm when the app opens; nothing is sent anywhere.</div></div>' +
+      '<div class="seg" id="plRem" style="flex:0 0 132px"><button data-prem="on"'+(p.reminder?' class="on"':"")+'>On</button><button data-prem="off"'+(!p.reminder?' class="on"':"")+'>Off</button></div></div>' +
+      (p.reminder ? '<label class="flabel">Reminder time</label><input type="time" id="plTime" value="' + esc(p.reminderTime || "07:00") + '">' : "") +
+      '<p class="caption">Estimates in the week strip and plan-vs-actual use your commute route’s fixed miles and your mileage rate — planning numbers, never tax advice.</p>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+  subView = "planner"; wireSubBack();
+  $("plMode").querySelectorAll("button").forEach(b => b.addEventListener("click", ()=>{
+    S.planner.mode = b.dataset.pmode; save(); pushReminder(); renderPlanner(); renderHome();
+  }));
+  const pd = $("plDays");
+  if(pd) pd.querySelectorAll("[data-pwd]").forEach(b => b.addEventListener("click", ()=>{
+    const i = +b.dataset.pwd;
+    S.planner.weekdays[i] = !S.planner.weekdays[i];
+    save(); pushReminder(); renderPlanner(); renderHome();
+  }));
+  const ps = $("plStart");
+  if(ps) ps.addEventListener("change", ()=>{ if(ps.value){ S.planner.cycleStart = ps.value; save(); pushReminder(); renderHome(); } });
+  const pl = $("plLen");
+  if(pl) pl.querySelectorAll("[data-plen]").forEach(b => b.addEventListener("click", ()=>{
+    const n = +b.dataset.plen;
+    const w = S.planner.cycleWork.slice(0, n);
+    while(w.length < n) w.push(false);
+    S.planner.cycleLen = n; S.planner.cycleWork = w;
+    save(); pushReminder(); renderPlanner(); renderHome();
+  }));
+  const pp = $("plPat");
+  if(pp) pp.querySelectorAll("[data-pcd]").forEach(b => b.addEventListener("click", ()=>{
+    const i = +b.dataset.pcd;
+    S.planner.cycleWork[i] = !S.planner.cycleWork[i];
+    save(); pushReminder(); renderPlanner(); renderHome();
+  }));
+  const ppl = $("plPlace");
+  if(ppl) ppl.addEventListener("change", ()=>{ S.planner.workPlaceId = ppl.value || null; save(); });
+  const prt = $("plRoute");
+  if(prt) prt.addEventListener("change", ()=>{ S.planner.commuteRouteId = prt.value || null; save(); renderHome(); toast("Commute route set"); });
+  const prm = $("plRem");
+  if(prm) prm.querySelectorAll("[data-prem]").forEach(b => b.addEventListener("click", ()=>{
+    S.planner.reminder = b.dataset.prem === "on";
+    save(); pushReminder(); renderPlanner();
+    toast(S.planner.reminder ? "Work-day reminder on" : "Reminder off");
+  }));
+  const ptm = $("plTime");
+  if(ptm) ptm.addEventListener("change", ()=>{ if(ptm.value){ S.planner.reminderTime = ptm.value; save(); pushReminder(); } });
+}
+
+/* ---------- STATS: plan vs actual (Pro, v1.1) ---------- */
+function planActualHtml(){
+  const p = S.planner;
+  const route = commuteRoute();
+  if(!p || p.mode === "none" || !route){
+    return '<div class="card"><h3>Plan vs actual</h3>' +
+      '<p class="small muted">Set up the Work week planner with your commute route and this card compares this month’s planned commute miles with the business miles you actually log.</p>' +
+      '<button class="btn block" id="btnPlanSetup">Set up the planner</button></div>';
+  }
+  const per = routeTotalMiles(route);
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  let expected = 0, workDays = 0;
+  for(let d = new Date(first); d <= now; d.setDate(d.getDate()+1)){
+    if(plannerIsWorkDay(d)){ expected += per; workDays++; }
+  }
+  const [ms, me] = monthRange(0);
+  const actual = sumBizMiles(tripsIn(ms, me));
+  const diff = actual - expected;
+  return '<div class="card"><h3>Plan vs actual · this month</h3>' +
+    '<div class="kv"><span class="muted">Work days so far</span><b>' + workDays + '</b></div>' +
+    '<div class="kv"><span class="muted">Planned commute (estimate)</span><b>' + fmtMi(expected) + ' mi</b></div>' +
+    '<div class="kv"><span class="muted">Business miles logged</span><b>' + fmtMi(actual) + ' mi</b></div>' +
+    '<div class="kv"><span class="muted">Difference</span><b>' + (diff >= 0 ? "+" : "−") + fmtMi(Math.abs(diff)) + ' mi</b></div>' +
+    '<p class="caption" style="margin-top:6px">The plan is an estimate from your planner and commute route — your logged trips are the record.</p></div>';
+}
+
+/* ---------- render root ---------- */
+function applyTheme(){
+  if(S.settings.theme==="light") document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+}
+function render(){
+  renderHome();
+  renderTrips();
+  if(curView==="track") renderTrack();
+  if(curView==="stats") renderStats();
+  if(curView==="export") renderExport();
+  if(curView==="more") renderMore();
+  const v = vehicleById(S.activeVehicleId);
+  $("hdrVehicle").textContent = v ? v.name : "My vehicle";
+  $("hdrPro").textContent = isPro() ? "PRO ✓" : "PRO · $0.99";
+  $("hdrPro").classList.toggle("owned", isPro());
+}
+
+/* ---------- billing glue (Blackout pattern) ---------- */
+window.__onBilling = function(json){
+  try{ window.__billing = JSON.parse(json); }catch(e){ window.__billing = null; }
+  if(window.__billing && window.__billing.owned && !S.pro){ S.pro = true; save(); }
+  if(curView==="more" || curView==="stats" || curView==="export") render();
+};
+function billingKick(){ if(window.BillingBridge){ try{ BillingBridge.refresh(); }catch(e){} } }
+
+/* ---------- init ---------- */
+load();
+normalizeState();
+applyTheme();
+importNativeTrips();
+render();
+pollTrack();
+billingKick();
+pushReminder();
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ importNativeTrips(); pollTrack(); if(curView==="trips") render(); } });
+</script>
+</body>
+</html>

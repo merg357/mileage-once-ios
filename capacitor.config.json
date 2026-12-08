@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.mileageonce",
+  "appName": "Mileage Once",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
